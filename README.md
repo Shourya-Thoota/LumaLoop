@@ -1,15 +1,15 @@
 # 🌙 LumaLoop
 
-**Bring your Mac desktop to life with a video of your own.** LumaLoop is a small macOS menu-bar app for looping your favorite MP4, MOV, or M4V as your desktop wallpaper. It also includes an experimental way to use a video on the lock screen in macOS 26.
+**Bring your Mac desktop to life with a video of your own.** LumaLoop is a small macOS menu-bar app for looping your favorite MP4, MOV, or M4V as your desktop wallpaper. It also includes an experimental way to use a video on the lock screen in macOS 26 and 27.
 
-> 🚧 **Early experiment:** The desktop app has not been independently tested on a Mac by its creator. Lock-screen support is experimental, available through the native aerial workflow on macOS 26, and has not been verified. macOS 27 uses the free Vidwall Hub helper for conversion and installation. Contributions and testing reports are welcome!
+> 🚧 Desktop playback and menu controls were tested on macOS 27.2.1. Native lock-screen playback and restoration still need on-device verification.
 
 ## ✨ Features
 
 - 🎬 Loop your own local video behind your desktop icons, with the audio muted.
 - 🖥️ Play on connected displays and across desktop Spaces.
 - ⏯️ Choose a video, pause or resume, and quit from the menu bar.
-- 🔒 Experiment with a custom lock-screen video on macOS 26 using an Apple aerial slot.
+- 🔒 Experiment with a custom lock-screen video on macOS 26 and 27 using an Apple aerial slot.
 - ↩️ Back up and restore the modified aerial from the menu.
 
 ## 🚀 Get started
@@ -29,15 +29,15 @@ The build script compiles the Swift source on your Mac and places **Live Wallpap
 
 ## 🔒 Experimental lock screen
 
-**macOS 27:** Install [Vidwall Hub](https://wangchujiang.com/vidwall-hub/), then use **◉ → Set Lock Screen Video…** in LumaLoop. Choose your MP4, wait for the helper to import it, and click its thumbnail. Lock with Control–Command–Q. To undo, select your previous wallpaper in System Settings. This integration awaits on-device verification.
-
-**macOS 26:** This technique relies on undocumented macOS wallpaper behavior. It modifies a downloaded Apple aerial video in your user folder and restarts wallpaper processes. The screen saver or system wallpaper may also change. Playback can fail or show black, and the method can break after an update.
+**macOS 26 and 27:** This technique relies on undocumented macOS wallpaper behavior. It modifies a downloaded Apple aerial video in your user folder and restarts wallpaper processes. The screen saver or system wallpaper may also change. Playback can fail or show black, and the method can break after an update.
 
 1. In **System Settings → Wallpaper**, download and select an Apple aerial video.
 2. From the ◉ menu choose **Set Lock Screen Video…**, then pick your own video.
 3. Select the corresponding downloaded Apple aerial `.mov`. The picker opens its folder. Apple gives these files UUID names, so you may need to preview them with Quick Look to find the right one; LumaLoop does not yet identify the selected aerial automatically.
 4. The app backs up the original aerial, prepares your video, and replaces that file. Its Apple name and thumbnail can remain unchanged.
 5. Press **Control–Command–Q** to lock your Mac and check it.
+
+On macOS 27, LumaLoop exports HEVC using AVFoundation. Select the downloaded aerial explicitly in Wallpaper settings. Test a second lock after unlocking, with LumaLoop still running. Some clips may freeze or show black. The HEVC export preset does not guarantee temporal-layer compatibility.
 
 To undo, choose **Restore Lock Screen Video** in the menu. The original backup stays in `~/Library/Application Support/Live Wallpaper/Lock Screen Backups`. Restore before selecting a different aerial, and keep your backup until restoration succeeds. If macOS removes or replaces an aerial, restoration may need manual attention.
 
@@ -47,7 +47,7 @@ Desktop playback runs in the background and uses memory, video decoding, and pow
 
 ## 🛠️ Project status
 
-LumaLoop is an early Swift/AppKit prototype. It is not signed or notarized by Apple. Building requires a Mac and Apple's Swift toolchain. The installer script and archive were checked, but the app has not yet been compiled or visually tested on macOS. Lock-screen behavior varies with macOS releases and video formats; test playback after locking, unlocking, and locking again.
+LumaLoop is an early Swift/AppKit prototype. It is not signed or notarized by Apple. Building requires a Mac and Apple's Swift toolchain. The installer script and archive were checked, but the previous desktop build was tested on macOS 27.2.1. The updated lock-screen build awaits a Mac test. Lock-screen behavior varies with macOS releases and video formats; test playback after locking, unlocking, and locking again.
 
 ## 🙌 Credits and license
 
