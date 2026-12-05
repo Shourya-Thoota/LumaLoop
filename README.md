@@ -2,7 +2,7 @@
 
 **Bring your Mac desktop to life with a video of your own.** LumaLoop is a small macOS menu-bar app for looping your favorite MP4, MOV, or M4V as your desktop wallpaper. It also includes an experimental way to use a video on the lock screen in macOS 26.
 
-> 🚧 **Early experiment:** The desktop app has not been independently tested on a Mac by its creator. Lock-screen support is experimental, only enabled on macOS 26, and has not been verified. macOS 27 is not supported by the lock-screen feature. Contributions and testing reports are welcome!
+> 🚧 **Early experiment:** The desktop app has not been independently tested on a Mac by its creator. Lock-screen support is experimental, available through the native aerial workflow on macOS 26, and has not been verified. macOS 27 uses the free Vidwall Hub helper for conversion and installation. Contributions and testing reports are welcome!
 
 ## ✨ Features
 
@@ -29,7 +29,9 @@ The build script compiles the Swift source on your Mac and places **Live Wallpap
 
 ## 🔒 Experimental lock screen
 
-**macOS 26 only.** This technique relies on undocumented macOS wallpaper behavior. It modifies a downloaded Apple aerial video in your user folder and restarts wallpaper processes. The screen saver or system wallpaper may also change. Playback can fail or show black, and the method can break after an update.
+**macOS 27:** Install [Vidwall Hub](https://wangchujiang.com/vidwall-hub/), then use **◉ → Set Lock Screen Video…** in LumaLoop. Choose your MP4, wait for the helper to import it, and click its thumbnail. Lock with Control–Command–Q. To undo, select your previous wallpaper in System Settings. This integration awaits on-device verification.
+
+**macOS 26:** This technique relies on undocumented macOS wallpaper behavior. It modifies a downloaded Apple aerial video in your user folder and restarts wallpaper processes. The screen saver or system wallpaper may also change. Playback can fail or show black, and the method can break after an update.
 
 1. In **System Settings → Wallpaper**, download and select an Apple aerial video.
 2. From the ◉ menu choose **Set Lock Screen Video…**, then pick your own video.
@@ -45,7 +47,7 @@ Desktop playback runs in the background and uses memory, video decoding, and pow
 
 ## 🛠️ Project status
 
-LumaLoop is an early Swift/AppKit prototype. It is not signed or notarized by Apple. Building requires a Mac and Apple's Swift toolchain. The installer script and archive were checked, but the app has not yet been compiled or visually tested on macOS. Lock-screen behavior varies with macOS releases and video formats; the project does not yet support macOS 27 lock screens or guarantee seamless playback.
+LumaLoop is an early Swift/AppKit prototype. It is not signed or notarized by Apple. Building requires a Mac and Apple's Swift toolchain. The installer script and archive were checked, but the app has not yet been compiled or visually tested on macOS. Lock-screen behavior varies with macOS releases and video formats; test playback after locking, unlocking, and locking again.
 
 ## 🙌 Credits and license
 
