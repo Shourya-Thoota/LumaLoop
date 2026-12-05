@@ -115,6 +115,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func chooseLockScreenVideo() {
         let version = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+        if version == 27 {
+            NSApp.activate(ignoringOtherApps: true)
+            let panel = NSOpenPanel()
+            panel.title = "Choose a lock screen video"
+            panel.allowedFileTypes = ["mp4", "mov", "m4v"]
+            guard panel.runModal() == .OK, let file = panel.url else { return }
+            var request = URLComponents()
+            request.scheme = "vidwallhub"
+            request.host = "open"
+            request.queryItems = [URLQueryItem(name: "file", value: file.path)]
+            guard let url = request.url, NSWorkspace.shared.open(url) else {
+                alert("Install Vidwall Hub from wangchujiang.com/vidwall-hub, then choose Set Lock Screen Video again.")
+                return
+            }
+            alert("Finish importing in Vidwall Hub, then click the video thumbnail to apply it. Press Control–Command–Q to test.")
+            return
+        }
         guard version == 26 else {
             alert("Lock screen video installation in this experimental version supports macOS 26 only. It is disabled on other versions because macOS handles videos differently.")
             return
