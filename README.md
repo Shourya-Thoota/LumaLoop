@@ -1,4 +1,4 @@
-# 🌙 LumaLoop
+# LumaLoop 🌙
 
 **Bring your Mac desktop to life with a video of your own.** LumaLoop is a small macOS menu-bar app for looping your favorite MP4, MOV, or M4V as your desktop wallpaper. It also includes an experimental way to use a video on the lock screen in macOS 26 and 27.
 
