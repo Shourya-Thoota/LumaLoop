@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         status.button?.title = "◉"
         buildMenu()
+        // The aerial renderer can retain a stale session across consecutive locks.
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(refreshAfterUnlock), name: Notification.Name("com.apple.screenIsUnlocked"), object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         if let path = UserDefaults.standard.string(forKey: pathKey), FileManager.default.fileExists(atPath: path) {
             showVideo(URL(fileURLWithPath: path))
@@ -115,25 +117,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func chooseLockScreenVideo() {
         let version = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
-        if version == 27 {
-            NSApp.activate(ignoringOtherApps: true)
-            let panel = NSOpenPanel()
-            panel.title = "Choose a lock screen video"
-            panel.allowedFileTypes = ["mp4", "mov", "m4v"]
-            guard panel.runModal() == .OK, let file = panel.url else { return }
-            var request = URLComponents()
-            request.scheme = "vidwallhub"
-            request.host = "open"
-            request.queryItems = [URLQueryItem(name: "file", value: file.path)]
-            guard let url = request.url, NSWorkspace.shared.open(url) else {
-                alert("Install Vidwall Hub from wangchujiang.com/vidwall-hub, then choose Set Lock Screen Video again.")
-                return
-            }
-            alert("Finish importing in Vidwall Hub, then click the video thumbnail to apply it. Press Control–Command–Q to test.")
-            return
-        }
-        guard version == 26 else {
-            alert("Lock screen video installation in this experimental version supports macOS 26 only. It is disabled on other versions because macOS handles videos differently.")
+        guard [26, 27].contains(version) else {
+            alert("Lock screen video installation in this experimental version supports macOS 26 and 27. It is disabled on other versions because macOS handles videos differently.")
             return
         }
         NSApp.activate(ignoringOtherApps: true)
@@ -154,7 +139,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         slotPanel.directoryURL = aerialDir
         slotPanel.allowedFileTypes = ["mov"]
         guard slotPanel.runModal() == .OK, let slot = slotPanel.url else { return }
-        guard slot.deletingLastPathComponent().standardizedFileURL == aerialDir.standardizedFileURL, video.standardizedFileURL != slot.standardizedFileURL else {
+        guard UUID(uuidString: slot.deletingPathExtension().lastPathComponent) != nil, slot.deletingLastPathComponent().standardizedFileURL == aerialDir.standardizedFileURL, video.standardizedFileURL != slot.standardizedFileURL else {
             alert("Choose an Apple aerial .mov directly inside the aerials/videos folder, and a separate source video.")
             return
         }
@@ -182,7 +167,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             } while CMTimeCompare(position, minimum) < 0
             target.preferredTransform = source.preferredTransform
         } catch { alert("Could not prepare the video: \(error.localizedDescription)"); return }
-        guard let exporter = AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetPassthrough) else {
+        guard let exporter = AVAssetExportSession(asset: composition, presetName: version == 27 ? AVAssetExportPresetHEVCHighestQuality : AVAssetExportPresetPassthrough) else {
             alert("Could not prepare this video for the lock screen.")
             return
         }
@@ -231,6 +216,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             try? FileManager.default.removeItem(at: temp)
             alert("Could not restore the aerial: \(error.localizedDescription)")
         }
+    }
+
+    @objc private func refreshAfterUnlock() {
+        guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 27,
+              UserDefaults.standard.string(forKey: "lockScreenSlot") != nil else { return }
+        restartWallpaper()
     }
 
     private func restartWallpaper() {
