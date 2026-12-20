@@ -1,0 +1,103 @@
+.simulator {
+  --sim-ink: var(--ink, #2d2d2d);
+  --sim-paper: var(--bg, #f5f0e8);
+  --sim-accent: var(--accent, #e8865a);
+  --sim-white: #fffdf9;
+  --sim-menu: #fffaf1;
+  --sim-dark: #29352f;
+  --sim-deep: #283a38;
+  --sim-mountain-back: #566b5e;
+  --sim-mountain-front: #344c40;
+  --sim-water: #405d54;
+  --sim-sky-top: #efd0ad;
+  --sim-sky-bottom: #c79777;
+  --sim-sun: #f8e1b8;
+  --sim-rule: #c6b9a9;
+  --sim-shadow: rgba(45, 45, 45, .18);
+  --sim-overlay: rgba(31, 38, 33, .78);
+  min-width: 0;
+  color: var(--sim-ink);
+  font-family: Calibri, 'Trebuchet MS', sans-serif;
+}
+
+.simulator *, .simulator *::before, .simulator *::after { box-sizing: border-box; }
+.simulator-heading, .simulator-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  line-height: 1.4;
+}
+.simulator-heading { padding: 0 0 .85rem; }
+.simulator-heading > div { display: flex; align-items: center; gap: .55rem; }
+.simulator-heading-dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--sim-accent); }
+.simulator-screen {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  min-height: 390px;
+  aspect-ratio: 1.48;
+  overflow: hidden;
+  border: 1px solid var(--sim-ink);
+  border-radius: 12px;
+  background: var(--sim-deep);
+  box-shadow: 0 20px 45px var(--sim-shadow);
+}
+.simulator-art { position: absolute; inset: 0; overflow: hidden; z-index: -1; background: linear-gradient(180deg, var(--sim-sky-top) 0%, var(--sim-sky-bottom) 60%, var(--sim-water) 60%); }
+.simulator-sun { position: absolute; width: 20%; aspect-ratio: 1; top: 19%; left: 60%; border-radius: 50%; background: var(--sim-sun); opacity: .75; }
+.simulator-haze { position: absolute; inset: 25% 0 35%; background: linear-gradient(180deg, transparent, var(--sim-sky-top)); opacity: .3; }
+.simulator-mountain { position: absolute; width: 120%; bottom: 28%; left: -10%; }
+.simulator-mountain-back { height: 45%; background: var(--sim-mountain-back); clip-path: polygon(0 100%, 0 75%, 13% 53%, 20% 63%, 40% 8%, 52% 44%, 62% 23%, 78% 68%, 85% 49%, 100% 72%, 100% 100%); }
+.simulator-mountain-front { height: 37%; bottom: 25%; background: var(--sim-mountain-front); clip-path: polygon(0 100%, 0 47%, 13% 58%, 26% 31%, 40% 69%, 54% 40%, 65% 70%, 79% 31%, 100% 68%, 100% 100%); }
+.simulator-water { position: absolute; inset: 71% 0 0; background: linear-gradient(180deg, var(--sim-water), var(--sim-deep)); }
+.simulator-shimmer { position: absolute; width: 56%; height: 24%; bottom: 2%; left: 22%; opacity: .35; background: repeating-linear-gradient(180deg, transparent 0 12px, var(--sim-sun) 13px 14px, transparent 15px 23px); transform: skewX(-14deg); animation: sim-drift 6s ease-in-out infinite alternate; }
+.scene-desert { --sim-sky-top: #f4d0ab; --sim-sky-bottom: #d59b78; --sim-mountain-back: #bb8063; --sim-mountain-front: #815c4c; --sim-water: #a86e55; --sim-deep: #674d42; }
+.scene-ocean { --sim-sky-top: #a7b2af; --sim-sky-bottom: #7b8b85; --sim-sun: #f2d8b4; --sim-mountain-back: #667b74; --sim-mountain-front: #394f4b; --sim-water: #536f6a; --sim-deep: #293f3b; }
+.is-paused .simulator-shimmer { animation-play-state: paused; }
+.simulator-bar { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 .65rem 0 1rem; color: var(--sim-white); background: var(--sim-overlay); font-size: .77rem; font-weight: 700; }
+.simulator-bar-title span { font-size: .65rem; }
+.simulator-bar-right { display: flex; align-items: center; gap: .3rem; }
+.simulator-bar-hint { font-weight: 400; }
+.simulator-menu-toggle { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--sim-white); cursor: pointer; font-size: 1.3rem; }
+.simulator-menu-toggle:hover, .simulator-menu-toggle[aria-expanded='true'] { background: var(--sim-dark); }
+.simulator-menu { position: absolute; z-index: 2; top: 49px; right: .6rem; width: min(270px, calc(100% - 1.2rem)); padding: .55rem; border: 1px solid var(--sim-ink); border-radius: 8px; background: var(--sim-menu); color: var(--sim-ink); box-shadow: 0 12px 24px var(--sim-shadow); }
+.simulator-menu-label { margin: .25rem .5rem .35rem; font-size: .6rem; font-weight: 700; letter-spacing: .1em; }
+.simulator-menu button { display: flex; justify-content: space-between; align-items: center; gap: .35rem; width: 100%; min-height: 44px; padding: .45rem .5rem; border: 0; border-radius: 4px; background: transparent; color: var(--sim-ink); cursor: pointer; text-align: left; font: inherit; font-size: .82rem; }
+.simulator-menu button:hover { background: var(--sim-accent); }
+.simulator-shortcut { flex: 0 0 auto; font-size: .67rem; font-weight: 700; }
+.simulator-menu-rule { height: 1px; margin: .2rem .5rem; background: var(--sim-rule); }
+.simulator-desktop-label { position: absolute; top: 26%; left: 7%; display: flex; align-items: start; gap: .6rem; padding: .55rem .65rem; border-radius: 4px; color: var(--sim-white); background: var(--sim-overlay); font-size: .6rem; font-weight: 700; line-height: 1.5; letter-spacing: .13em; }
+.simulator-desktop-icons { position: absolute; top: 21%; right: 7%; display: grid; gap: 1rem; color: var(--sim-white); font-size: .66rem; text-align: center; }
+.simulator-desktop-icons span { display: grid; justify-items: center; gap: .25rem; padding: .3rem .45rem; border-radius: 4px; background: var(--sim-overlay); }
+.simulator-desktop-icons i { display: block; width: 1.65rem; height: 1.15rem; border-radius: 3px; background: var(--sim-paper); }
+.simulator-desktop-rule { width: 1.5rem; height: 1px; margin-top: .35rem; background: var(--sim-white); }
+.simulator-lock { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; min-width: 13rem; padding: .7rem 1rem; border-radius: 6px; color: var(--sim-white); background: var(--sim-overlay); font-size: .62rem; font-weight: 700; letter-spacing: .1em; }
+.simulator-lock-icon { font-size: 1.2rem; }
+.simulator-clock { margin: .25rem 0 .5rem; font-family: Georgia, serif; font-size: clamp(3rem, 6vw, 5rem); font-weight: 400; line-height: 1; letter-spacing: -.06em; }
+.simulator-screen-caption { position: absolute; right: .8rem; bottom: .8rem; left: .8rem; display: flex; justify-content: space-between; gap: .5rem; padding: .5rem .65rem; border-radius: 4px; color: var(--sim-white); background: var(--sim-overlay); font-size: .65rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.simulator-screen-caption span:last-child span { color: var(--sim-accent); }
+.simulator-off { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .7rem; color: var(--sim-white); background: var(--sim-deep); }
+.simulator-off-mark { font-size: 2rem; }
+.simulator-off p { margin: 0; font-family: Georgia, serif; font-size: 1.4rem; }
+.simulator-off button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--sim-white); border-radius: 4px; background: var(--sim-white); color: var(--sim-ink); cursor: pointer; font: inherit; font-weight: 700; }
+.simulator-off button:hover { background: var(--sim-accent); }
+.simulator button:focus-visible { outline: 3px solid var(--sim-ink); outline-offset: 2px; }
+.simulator .simulator-menu-toggle:focus-visible { outline-color: var(--sim-white); outline-offset: -3px; }
+.simulator-foot { align-items: start; padding: .9rem 0 0; }
+.simulator-foot span:last-child { max-width: 55%; font-size: .72rem; font-weight: 400; letter-spacing: 0; text-align: right; }
+@keyframes sim-drift { from { transform: translateX(-3%) skewX(-14deg); opacity: .2; } to { transform: translateX(3%) skewX(-14deg); opacity: .5; } }
+@media (max-width: 480px) {
+  .simulator-heading { font-size: .58rem; }
+  .simulator-screen { min-height: 345px; aspect-ratio: auto; }
+  .simulator-menu { top: 46px; }
+  .simulator-desktop-label { top: 27%; }
+  .simulator-foot { font-size: .55rem; }
+  .simulator-foot span:last-child { font-size: .67rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .simulator-shimmer { animation: none; }
+}
