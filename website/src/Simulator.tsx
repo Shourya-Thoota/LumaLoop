@@ -110,7 +110,7 @@ export default function Simulator() {
 
   return (
     <div className="simulator" role="region" aria-label="Interactive LumaLoop simulator">
-      <div className={`simulator-screen scene-${scene.className}${paused ? ' is-paused' : ''}${view === 'quit' ? ' is-quit' : ''}`}>
+      <div className={`simulator-screen scene-${scene.className}${paused ? ' is-paused' : ''}`}>
         {view !== 'quit' && (
           <div className="simulator-art" aria-hidden="true">
             <div className="simulator-sun" />
@@ -127,7 +127,7 @@ export default function Simulator() {
               <span className="simulator-bar-title"><span aria-hidden="true">●</span> &nbsp;Finder</span>
               <div className="simulator-bar-right">
                 <span className="simulator-bar-hint">LumaLoop</span>
-                <button ref={menuToggleRef} className="simulator-menu-toggle" type="button" aria-haspopup="menu" aria-expanded={menuOpen} aria-controls="lumaloop-simulator-menu" aria-label={menuOpen ? 'Close LumaLoop demo menu' : 'Open LumaLoop demo menu'} onClick={() => setMenuOpen(!menuOpen)} onKeyDown={(event) => {
+                <button ref={menuToggleRef} className="simulator-menu-toggle" type="button" aria-haspopup="menu" aria-expanded={menuOpen} aria-controls={menuOpen ? 'lumaloop-simulator-menu' : undefined} aria-label={menuOpen ? 'Close LumaLoop demo menu' : 'Open LumaLoop demo menu'} onClick={() => setMenuOpen(!menuOpen)} onKeyDown={(event) => {
                   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                     event.preventDefault();
                     const direction = event.key === 'ArrowDown' ? 1 : -1;

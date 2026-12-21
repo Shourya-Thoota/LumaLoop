@@ -1,8 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Simulator from './Simulator';
 
 const github = 'https://github.com/Shourya-Thoota/LumaLoop';
 const command = 'bash "Build and Open.command"';
+
+type Theme = 'light' | 'dark';
+
+function getInitialTheme(): Theme {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
 
 function ArrowRight() {
   return (
@@ -28,6 +34,23 @@ function ArrowDown() {
   );
 }
 
+function SunIcon() {
+  return (
+    <svg className="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.1" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 2.9v2.3M12 18.8v2.3M2.9 12h2.3M18.8 12h2.3M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg className="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8 8.6 8.6 0 1 0 20.2 14.6Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function MenuGlyph() {
   return <span className="menu-glyph" aria-hidden="true">◉</span>;
 }
@@ -42,12 +65,28 @@ function LockIcon() {
 }
 
 function App() {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
   const copyMessage = copyState === 'copied'
     ? 'Copied'
     : copyState === 'error'
       ? 'Could not copy. Select the command and copy it manually.'
       : '';
+  const nextTheme = theme === 'light' ? 'dark' : 'light';
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    const background = getComputedStyle(root).getPropertyValue('--bg').trim();
+    if (background) {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
+    }
+    try {
+      localStorage.setItem('lumaloop-theme', theme);
+    } catch {
+      // Storage can be unavailable in private or embedded contexts.
+    }
+  }, [theme]);
 
   async function copyCommand() {
     setCopyState('idle');
@@ -64,7 +103,7 @@ function App() {
       <a className="skip-link" href="#main">Skip to content</a>
 
       <header className="site-header">
-        <div className="nav-pill">
+        <div className="wrap header-inner">
           <a className="brand" href="#top" aria-label="LumaLoop, back to top">
             <span className="brand-mark" aria-hidden="true">◉</span>
             <span>LumaLoop</span>
@@ -75,39 +114,58 @@ function App() {
             <a href="#lock-screen">Lock screen</a>
             <a href="#status">Status</a>
           </nav>
-          <a className="nav-cta" href={github}>
-            <span>GitHub</span>
-            <ArrowUpRight />
-          </a>
+          <div className="header-actions">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={() => setTheme(nextTheme)}
+              aria-label={`Switch to ${nextTheme} mode`}
+              title={`Switch to ${nextTheme} mode`}
+            >
+              {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+            </button>
+            <a className="nav-cta" href={github}>
+              <span>GitHub</span>
+              <ArrowUpRight />
+            </a>
+          </div>
         </div>
       </header>
 
       <main id="main" className="min-w-0" tabIndex={-1}>
         <section className="hero" aria-labelledby="hero-heading">
-          <div className="hero-horizon" aria-hidden="true" />
+          <div className="hero-rings" aria-hidden="true">
+            <span className="hero-ring hero-ring--one" />
+            <span className="hero-ring hero-ring--two" />
+            <span className="hero-ring hero-ring--three" />
+            <span className="hero-ring-dot" />
+          </div>
           <div className="wrap">
-            <a className="preview-chip" href="#lock-screen">
-              <span className="chip-tag">Preview</span>
-              <span>Experimental lock screen</span>
-              <ArrowRight />
-            </a>
-
-            <h1 id="hero-heading">
-              Bring your desktop to life
-              <span className="hero-title-soft">with a video of your own.</span>
-            </h1>
-
-            <div className="hero-row">
-              <div className="hero-actions">
-                <a className="button button-primary" href={github}>
-                  <span>View on GitHub</span>
-                  <ArrowUpRight />
+            <div className="hero-intro">
+              <div className="hero-copy">
+                <a className="preview-chip" href="#lock-screen">
+                  <span className="chip-tag">Preview</span>
+                  <span>Experimental lock screen</span>
+                  <ArrowRight />
                 </a>
-                <a className="button button-secondary" href="#install">
-                  <span>How to install</span>
-                  <ArrowDown />
-                </a>
+
+                <h1 id="hero-heading">
+                  Bring your desktop to life
+                  <span className="hero-title-soft">with a video of your own.</span>
+                </h1>
+
+                <div className="hero-actions">
+                  <a className="button button-primary" href={github}>
+                    <span>View on GitHub</span>
+                    <ArrowUpRight />
+                  </a>
+                  <a className="button button-secondary" href="#install">
+                    <span>How to install</span>
+                    <ArrowDown />
+                  </a>
+                </div>
               </div>
+
               <div className="hero-aside">
                 <p className="hero-description">
                   A small Swift/AppKit menu-bar app for looping local MP4, MOV, or M4V files behind your desktop icons — muted, across connected displays and Spaces.
@@ -143,7 +201,7 @@ function App() {
             <header className="section-head">
               <p className="eyebrow"><span className="eyebrow-num">01</span>The app</p>
               <div className="section-head-row">
-                <h2 id="capabilities-heading" className="section-title">Your desktop.<br /><em>Your kind of motion.</em></h2>
+                <h2 id="capabilities-heading" className="section-title">Your desktop.<br /><span className="title-accent">Your kind of motion.</span></h2>
                 <p className="section-lead">
                   Pick a favorite clip and let it become the backdrop to your day. LumaLoop keeps the controls right where you need them.
                 </p>
@@ -217,12 +275,12 @@ function App() {
           <div className="wrap">
             <div className="install-panel">
               <div className="install-intro">
-                <p className="eyebrow eyebrow--warm"><span className="eyebrow-num">02</span>Build &amp; install</p>
-                <h2 id="install-heading" className="section-title">A few steps.<br /><em>Then, make it yours.</em></h2>
+                <p className="eyebrow"><span className="eyebrow-num">02</span>Build &amp; install</p>
+                <h2 id="install-heading" className="section-title">A few steps.<br /><span className="title-accent">Then, make it yours.</span></h2>
                 <p className="section-lead">
                   Build LumaLoop on your Mac using the files in the repository. Apple’s Swift toolchain is required.
                 </p>
-                <a className="text-link text-link--warm" href={github}>
+                <a className="text-link" href={github}>
                   Open the repository <ArrowUpRight />
                 </a>
               </div>
@@ -249,13 +307,19 @@ function App() {
                       <h3>Build and open</h3>
                       <p>Run this command:</p>
                       <div className="command">
-                        <div className="command-line">
-                          <span className="command-prompt" aria-hidden="true">$</span>
-                          <code>{command}</code>
+                        <div className="command-bar" aria-hidden="true">
+                          <span className="command-dots"><i /><i /><i /></span>
+                          <span className="command-title">Terminal</span>
                         </div>
-                        <button type="button" onClick={copyCommand} aria-label="Copy build command">
-                          {copyState === 'copied' ? 'Copied' : 'Copy'}
-                        </button>
+                        <div className="command-row">
+                          <div className="command-line">
+                            <span className="command-prompt" aria-hidden="true">$</span>
+                            <code>{command}</code>
+                          </div>
+                          <button type="button" onClick={copyCommand} aria-label="Copy build command">
+                            {copyState === 'copied' ? 'Copied' : 'Copy'}
+                          </button>
+                        </div>
                       </div>
                       <p className="copy-message" aria-live="polite">{copyMessage}</p>
                     </div>
@@ -281,7 +345,7 @@ function App() {
           <div className="wrap lock-grid">
             <div className="lock-intro">
               <p className="eyebrow"><span className="eyebrow-num">03</span>Experimental</p>
-              <h2 id="lock-heading" className="section-title">A little motion<br /><em>on the lock screen.</em></h2>
+              <h2 id="lock-heading" className="section-title">A little motion<br /><span className="title-accent">on the lock screen.</span></h2>
               <p className="section-lead">
                 On macOS 26 and 27, LumaLoop can try using your video in a downloaded Apple aerial slot. This feature is experimental and still needs on-device verification.
               </p>
@@ -316,9 +380,9 @@ function App() {
         <section className="section status-section" id="status" aria-labelledby="status-heading">
           <div className="wrap">
             <div className="status-panel">
-              <div className="status-intro">
+              <div>
                 <p className="eyebrow"><span className="eyebrow-num">04</span>Good to know</p>
-                <h2 id="status-heading" className="section-title">The details,<br /><em>up front.</em></h2>
+                <h2 id="status-heading" className="section-title">The details,<br /><span className="title-accent">up front.</span></h2>
               </div>
               <div className="status-list">
                 <article>
@@ -337,13 +401,17 @@ function App() {
         </section>
 
         <section className="closing" aria-labelledby="closing-heading">
-          <div className="wrap closing-inner">
-            <h2 id="closing-heading" className="section-title">Make your desktop<br /><em>feel like yours.</em></h2>
-            <p>Open source under the MIT License. Made for the Mac menu bar.</p>
-            <a className="button button-primary" href={github}>
-              <span>Explore LumaLoop on GitHub</span>
-              <ArrowUpRight />
-            </a>
+          <div className="wrap">
+            <div className="closing-inner">
+              <h2 id="closing-heading" className="section-title">Make your desktop<br /><span className="title-accent">feel like yours.</span></h2>
+              <div className="closing-copy">
+                <p>Open source under the MIT License. Made for the Mac menu bar.</p>
+                <a className="button button-primary" href={github}>
+                  <span>Explore LumaLoop on GitHub</span>
+                  <ArrowUpRight />
+                </a>
+              </div>
+            </div>
           </div>
         </section>
       </main>
