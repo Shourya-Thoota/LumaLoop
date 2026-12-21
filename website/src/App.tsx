@@ -121,7 +121,7 @@ function App() {
         <section className="closing wrap"><div><p className="section-number">OPEN SOURCE, MADE FOR MAC</p><h2>Make your desktop<br /><em>feel like yours.</em></h2></div><a className="button button-primary" href={github}>Explore LumaLoop on GitHub <span aria-hidden="true">↗</span></a></section>
       </main>
 
-      <footer className="site-footer"><div className="wrap footer-main"><div><a className="wordmark" href="#top"><span aria-hidden="true">◉</span> LumaLoop</a><p>A little life for your desktop.</p></div><div className="footer-links"><a href={github}>GitHub ↗</a><a href={`${github}/blob/main/LICENSE`}>MIT License ↗</a><a href="#top">Back to top ↑</a></div></div><div className="wrap footer-bottom"><p>Vibhav Thoota / Pansophy LLC</p><p>Lock-screen video preparation adapts <a href="https://github.com/vlzuiev/animated">Animated by Vladyslav Zuiev</a>, used under the MIT License.</p></div></footer>
+      <footer className="site-footer"><div className="wrap footer-main"><div><a className="wordmark" href="#top"><span aria-hidden="true">◉</span> LumaLoop</a><p>A little life for your desktop.</p></div><div className="footer-links"><a href={github}>GitHub ↗</a><a href={`${github}/blob/main/LICENSE`}>MIT License ↗</a><a href="#top">Back to top ↑</a></div></div><div className="wrap footer-bottom"><p>Copyright © 2026 Vibhav Thoota · MIT License</p><p>Lock-screen video preparation adapts <a href="https://github.com/vlzuiev/animated">Animated by Vladyslav Zuiev</a>, used under the MIT License.</p></div></footer>
     </>
   );
 }
