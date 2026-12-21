@@ -1,103 +1,667 @@
 .simulator {
-  --sim-ink: var(--ink, #2d2d2d);
-  --sim-paper: var(--bg, #f5f0e8);
-  --sim-accent: var(--accent, #e8865a);
-  --sim-white: #fffdf9;
-  --sim-menu: #fffaf1;
-  --sim-dark: #29352f;
-  --sim-deep: #283a38;
-  --sim-mountain-back: #566b5e;
-  --sim-mountain-front: #344c40;
-  --sim-water: #405d54;
-  --sim-sky-top: #efd0ad;
-  --sim-sky-bottom: #c79777;
-  --sim-sun: #f8e1b8;
-  --sim-rule: #c6b9a9;
-  --sim-shadow: rgba(45, 45, 45, .18);
-  --sim-overlay: rgba(31, 38, 33, .78);
+  --sim-ink: #f1f5fc;
+  --sim-white: #f8fafc;
+  --sim-accent: #f0a58f;
+  --sim-accent-ink: #2b1812;
+  --sim-blue: #8cc4ff;
+  --sim-green: #74e3a7;
+  --sim-menu-ink: #f6f1ea;
+  --sim-menu-muted: rgba(246, 241, 234, 0.66);
+  --sim-rule: rgba(246, 241, 234, 0.15);
+  --sim-deep: #061326;
   min-width: 0;
   color: var(--sim-ink);
-  font-family: Calibri, 'Trebuchet MS', sans-serif;
+  font-family: var(--font-body, 'Instrument Sans', system-ui, sans-serif);
 }
 
-.simulator *, .simulator *::before, .simulator *::after { box-sizing: border-box; }
-.simulator-heading, .simulator-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  font-size: .65rem;
-  font-weight: 700;
-  letter-spacing: .09em;
-  line-height: 1.4;
+.simulator *,
+.simulator *::before,
+.simulator *::after {
+  box-sizing: border-box;
 }
-.simulator-heading { padding: 0 0 .85rem; }
-.simulator-heading > div { display: flex; align-items: center; gap: .55rem; }
-.simulator-heading-dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--sim-accent); }
+
 .simulator-screen {
   position: relative;
   isolation: isolate;
   width: 100%;
   min-width: 0;
-  min-height: 390px;
-  aspect-ratio: 1.48;
+  min-height: 420px;
+  aspect-ratio: 2.08;
   overflow: hidden;
-  border: 1px solid var(--sim-ink);
-  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 24px;
   background: var(--sim-deep);
-  box-shadow: 0 20px 45px var(--sim-shadow);
+  box-shadow: 0 45px 90px -30px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(5, 11, 22, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
-.simulator-art { position: absolute; inset: 0; overflow: hidden; z-index: -1; background: linear-gradient(180deg, var(--sim-sky-top) 0%, var(--sim-sky-bottom) 60%, var(--sim-water) 60%); }
-.simulator-sun { position: absolute; width: 20%; aspect-ratio: 1; top: 19%; left: 60%; border-radius: 50%; background: var(--sim-sun); opacity: .75; }
-.simulator-haze { position: absolute; inset: 25% 0 35%; background: linear-gradient(180deg, transparent, var(--sim-sky-top)); opacity: .3; }
-.simulator-mountain { position: absolute; width: 120%; bottom: 28%; left: -10%; }
-.simulator-mountain-back { height: 45%; background: var(--sim-mountain-back); clip-path: polygon(0 100%, 0 75%, 13% 53%, 20% 63%, 40% 8%, 52% 44%, 62% 23%, 78% 68%, 85% 49%, 100% 72%, 100% 100%); }
-.simulator-mountain-front { height: 37%; bottom: 25%; background: var(--sim-mountain-front); clip-path: polygon(0 100%, 0 47%, 13% 58%, 26% 31%, 40% 69%, 54% 40%, 65% 70%, 79% 31%, 100% 68%, 100% 100%); }
-.simulator-water { position: absolute; inset: 71% 0 0; background: linear-gradient(180deg, var(--sim-water), var(--sim-deep)); }
-.simulator-shimmer { position: absolute; width: 56%; height: 24%; bottom: 2%; left: 22%; opacity: .35; background: repeating-linear-gradient(180deg, transparent 0 12px, var(--sim-sun) 13px 14px, transparent 15px 23px); transform: skewX(-14deg); animation: sim-drift 6s ease-in-out infinite alternate; }
-.scene-desert { --sim-sky-top: #f4d0ab; --sim-sky-bottom: #d59b78; --sim-mountain-back: #bb8063; --sim-mountain-front: #815c4c; --sim-water: #a86e55; --sim-deep: #674d42; }
-.scene-ocean { --sim-sky-top: #a7b2af; --sim-sky-bottom: #7b8b85; --sim-sun: #f2d8b4; --sim-mountain-back: #667b74; --sim-mountain-front: #394f4b; --sim-water: #536f6a; --sim-deep: #293f3b; }
-.is-paused .simulator-shimmer { animation-play-state: paused; }
-.simulator-bar { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 .65rem 0 1rem; color: var(--sim-white); background: var(--sim-overlay); font-size: .77rem; font-weight: 700; }
-.simulator-bar-title span { font-size: .65rem; }
-.simulator-bar-right { display: flex; align-items: center; gap: .3rem; }
-.simulator-bar-hint { font-weight: 400; }
-.simulator-menu-toggle { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--sim-white); cursor: pointer; font-size: 1.3rem; }
-.simulator-menu-toggle:hover, .simulator-menu-toggle[aria-expanded='true'] { background: var(--sim-dark); }
-.simulator-menu { position: absolute; z-index: 2; top: 49px; right: .6rem; width: min(270px, calc(100% - 1.2rem)); padding: .55rem; border: 1px solid var(--sim-ink); border-radius: 8px; background: var(--sim-menu); color: var(--sim-ink); box-shadow: 0 12px 24px var(--sim-shadow); }
-.simulator-menu-label { margin: .25rem .5rem .35rem; font-size: .6rem; font-weight: 700; letter-spacing: .1em; }
-.simulator-menu button { display: flex; justify-content: space-between; align-items: center; gap: .35rem; width: 100%; min-height: 44px; padding: .45rem .5rem; border: 0; border-radius: 4px; background: transparent; color: var(--sim-ink); cursor: pointer; text-align: left; font: inherit; font-size: .82rem; }
-.simulator-menu button:hover { background: var(--sim-accent); }
-.simulator-shortcut { flex: 0 0 auto; font-size: .67rem; font-weight: 700; }
-.simulator-menu-rule { height: 1px; margin: .2rem .5rem; background: var(--sim-rule); }
-.simulator-desktop-label { position: absolute; top: 26%; left: 7%; display: flex; align-items: start; gap: .6rem; padding: .55rem .65rem; border-radius: 4px; color: var(--sim-white); background: var(--sim-overlay); font-size: .6rem; font-weight: 700; line-height: 1.5; letter-spacing: .13em; }
-.simulator-desktop-icons { position: absolute; top: 21%; right: 7%; display: grid; gap: 1rem; color: var(--sim-white); font-size: .66rem; text-align: center; }
-.simulator-desktop-icons span { display: grid; justify-items: center; gap: .25rem; padding: .3rem .45rem; border-radius: 4px; background: var(--sim-overlay); }
-.simulator-desktop-icons i { display: block; width: 1.65rem; height: 1.15rem; border-radius: 3px; background: var(--sim-paper); }
-.simulator-desktop-rule { width: 1.5rem; height: 1px; margin-top: .35rem; background: var(--sim-white); }
-.simulator-lock { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; min-width: 13rem; padding: .7rem 1rem; border-radius: 6px; color: var(--sim-white); background: var(--sim-overlay); font-size: .62rem; font-weight: 700; letter-spacing: .1em; }
-.simulator-lock-icon { font-size: 1.2rem; }
-.simulator-clock { margin: .25rem 0 .5rem; font-family: Georgia, serif; font-size: clamp(3rem, 6vw, 5rem); font-weight: 400; line-height: 1; letter-spacing: -.06em; }
-.simulator-screen-caption { position: absolute; right: .8rem; bottom: .8rem; left: .8rem; display: flex; justify-content: space-between; gap: .5rem; padding: .5rem .65rem; border-radius: 4px; color: var(--sim-white); background: var(--sim-overlay); font-size: .65rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.simulator-screen-caption span:last-child span { color: var(--sim-accent); }
-.simulator-off { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .7rem; color: var(--sim-white); background: var(--sim-deep); }
-.simulator-off-mark { font-size: 2rem; }
-.simulator-off p { margin: 0; font-family: Georgia, serif; font-size: 1.4rem; }
-.simulator-off button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--sim-white); border-radius: 4px; background: var(--sim-white); color: var(--sim-ink); cursor: pointer; font: inherit; font-weight: 700; }
-.simulator-off button:hover { background: var(--sim-accent); }
-.simulator button:focus-visible { outline: 3px solid var(--sim-ink); outline-offset: 2px; }
-.simulator .simulator-menu-toggle:focus-visible { outline-color: var(--sim-white); outline-offset: -3px; }
-.simulator-foot { align-items: start; padding: .9rem 0 0; }
-.simulator-foot span:last-child { max-width: 55%; font-size: .72rem; font-weight: 400; letter-spacing: 0; text-align: right; }
-@keyframes sim-drift { from { transform: translateX(-3%) skewX(-14deg); opacity: .2; } to { transform: translateX(3%) skewX(-14deg); opacity: .5; } }
-@media (max-width: 480px) {
-  .simulator-heading { font-size: .58rem; }
-  .simulator-screen { min-height: 345px; aspect-ratio: auto; }
-  .simulator-menu { top: 46px; }
-  .simulator-desktop-label { top: 27%; }
-  .simulator-foot { font-size: .55rem; }
-  .simulator-foot span:last-child { font-size: .67rem; }
+
+/* Artwork */
+.simulator-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sim-sky-1) 0%, var(--sim-sky-2) 40%, var(--sim-sky-3) 71%);
+  transition: filter 0.3s ease;
 }
+
+.scene-mountain {
+  --sim-sky-1: #08162f;
+  --sim-sky-2: #23437c;
+  --sim-sky-3: #e2937f;
+  --sim-sun: #ffd4ad;
+  --sim-sun-glow: rgba(255, 196, 160, 0.48);
+  --sim-mountain-back: #3d608d;
+  --sim-mountain-front: #1b3558;
+  --sim-water-1: #1c3d66;
+  --sim-water-2: #071528;
+}
+
+.scene-desert {
+  --sim-sky-1: #14152f;
+  --sim-sky-2: #744560;
+  --sim-sky-3: #f1a57e;
+  --sim-sun: #ffe0b5;
+  --sim-sun-glow: rgba(255, 208, 168, 0.5);
+  --sim-mountain-back: #b87363;
+  --sim-mountain-front: #653b4c;
+  --sim-water-1: #7a4a54;
+  --sim-water-2: #27192c;
+}
+
+.scene-ocean {
+  --sim-sky-1: #041023;
+  --sim-sky-2: #103252;
+  --sim-sky-3: #5d8ab5;
+  --sim-sun: #d9eaff;
+  --sim-sun-glow: rgba(150, 200, 255, 0.42);
+  --sim-mountain-back: #2a547c;
+  --sim-mountain-front: #0e2a49;
+  --sim-water-1: #184469;
+  --sim-water-2: #061629;
+}
+
+.simulator-sun {
+  position: absolute;
+  top: 18%;
+  left: 62%;
+  width: 17%;
+  max-width: 210px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff6e9 0%, var(--sim-sun) 56%, var(--sim-sun) 100%);
+  box-shadow: 0 0 70px 14px var(--sim-sun-glow), 0 0 22px var(--sim-sun-glow);
+}
+
+.simulator-haze {
+  position: absolute;
+  inset: 38% 0 29%;
+  background: linear-gradient(180deg, transparent, var(--sim-sky-3));
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.simulator-mountain {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+}
+
+.simulator-mountain-back {
+  bottom: 28%;
+  height: 45%;
+  background: var(--sim-mountain-back);
+  clip-path: polygon(0 100%, 0 75%, 13% 53%, 20% 63%, 40% 8%, 52% 44%, 62% 23%, 78% 68%, 85% 49%, 100% 72%, 100% 100%);
+  opacity: 0.82;
+}
+
+.simulator-mountain-front {
+  bottom: 25%;
+  height: 37%;
+  background: var(--sim-mountain-front);
+  clip-path: polygon(0 100%, 0 47%, 13% 58%, 26% 31%, 40% 69%, 54% 40%, 65% 70%, 79% 31%, 100% 68%, 100% 100%);
+}
+
+.simulator-water {
+  position: absolute;
+  inset: 71% 0 0;
+  background: linear-gradient(180deg, var(--sim-water-1) 0%, var(--sim-water-2) 78%);
+}
+
+.simulator-water::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.25);
+  opacity: 0.5;
+}
+
+.simulator-shimmer {
+  position: absolute;
+  bottom: 2%;
+  left: 22%;
+  width: 56%;
+  height: 24%;
+  background: repeating-linear-gradient(180deg, transparent 0 12px, var(--sim-sun) 13px 14px, transparent 15px 23px);
+  opacity: 0.26;
+  transform: skewX(-14deg);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  animation: sim-drift 7s ease-in-out infinite alternate;
+}
+
+.is-paused .simulator-art {
+  filter: saturate(0.86) brightness(0.9);
+}
+
+.is-paused .simulator-shimmer {
+  animation-play-state: paused;
+}
+
+/* Menu bar */
+.simulator-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0 0.5rem 0 1.15rem;
+  border-bottom: 1px solid rgba(246, 241, 234, 0.12);
+  background: rgba(22, 17, 14, 0.7);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  color: var(--sim-menu-ink);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.simulator-bar-title {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.simulator-bar-title span {
+  color: var(--sim-menu-ink);
+  font-size: 0.6rem;
+  opacity: 0.85;
+}
+
+.simulator-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.simulator-bar-hint {
+  color: rgba(246, 241, 234, 0.76);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.simulator-menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--sim-menu-ink);
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.simulator-menu-toggle:hover {
+  background: rgba(246, 241, 234, 0.12);
+}
+
+.simulator-menu-toggle[aria-expanded='true'] {
+  background: var(--sim-accent);
+  color: var(--sim-accent-ink);
+}
+
+.simulator-menu {
+  position: absolute;
+  z-index: 3;
+  top: 58px;
+  right: 0.65rem;
+  width: min(286px, calc(100% - 1.3rem));
+  max-height: calc(100% - 4rem);
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 1px solid rgba(246, 241, 234, 0.18);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #2d231e 0%, #1d1613 100%);
+  color: var(--sim-menu-ink);
+  box-shadow: 0 26px 55px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.simulator-menu-label {
+  margin: 0.35rem 0.55rem 0.4rem;
+  color: var(--sim-accent);
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+}
+
+.simulator-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sim-menu-ink);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.simulator-menu button:hover {
+  background: var(--sim-accent);
+  color: var(--sim-accent-ink);
+}
+
+.simulator-menu button:focus-visible {
+  background: rgba(246, 241, 234, 0.1);
+  color: var(--sim-menu-ink);
+}
+
+.simulator-shortcut {
+  flex: 0 0 auto;
+  color: var(--sim-menu-muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.simulator-menu button:hover .simulator-shortcut {
+  color: var(--sim-accent-ink);
+  opacity: 0.72;
+}
+
+.simulator-menu button:focus-visible .simulator-shortcut {
+  color: var(--sim-menu-ink);
+  opacity: 0.8;
+}
+
+.simulator-menu-rule {
+  height: 1px;
+  margin: 0.3rem 0.55rem;
+  background: var(--sim-rule);
+}
+
+/* Desktop overlays */
+.simulator-desktop-label {
+  position: absolute;
+  top: 25%;
+  left: 6.5%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(248, 250, 252, 0.16);
+  border-radius: 14px;
+  background: rgba(7, 14, 27, 0.56);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--sim-white);
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.6);
+}
+
+.simulator-desktop-rule {
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1px;
+  margin-top: 0.45rem;
+  background: var(--sim-accent);
+}
+
+.simulator-desktop-icons {
+  position: absolute;
+  top: 21%;
+  right: 6.5%;
+  display: grid;
+  gap: 0.7rem;
+  color: var(--sim-white);
+  font-size: 0.64rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.simulator-desktop-icons span {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid rgba(248, 250, 252, 0.12);
+  border-radius: 10px;
+  background: rgba(7, 14, 27, 0.48);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.simulator-desktop-icons i {
+  display: block;
+  width: 1.75rem;
+  height: 1.2rem;
+  border-radius: 4px;
+  background: linear-gradient(160deg, #d9e6fb 0%, #9fb6d8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.simulator-lock {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: min(15.5rem, calc(100% - 2rem));
+  padding: 1.1rem 1.65rem 1.25rem;
+  border: 1px solid rgba(248, 250, 252, 0.2);
+  border-radius: 24px;
+  background: rgba(7, 14, 27, 0.62);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
+  color: var(--sim-white);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-align: center;
+  box-shadow: 0 26px 55px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transform: translateX(-50%);
+}
+
+.simulator-lock-icon {
+  margin-bottom: 0.2rem;
+  opacity: 0.9;
+}
+
+.simulator-clock {
+  margin: 0.3rem 0 0.45rem;
+  color: #fffaf3;
+  font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+  font-size: clamp(3.4rem, 5.2vw, 5.25rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.simulator-screen-caption {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  left: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.simulator-screen-caption > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 0.75rem;
+  border: 1px solid rgba(248, 250, 252, 0.15);
+  border-radius: 999px;
+  background: rgba(7, 14, 27, 0.8);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--sim-white);
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.simulator-screen-caption span:last-child span {
+  margin-left: 0.35rem;
+  color: var(--sim-green);
+  font-size: 0.58rem;
+}
+
+.is-paused .simulator-screen-caption span:last-child span {
+  color: var(--sim-accent);
+}
+
+/* Stopped state */
+.simulator-off {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1.5rem;
+  background: radial-gradient(60% 55% at 50% 45%, rgba(82, 138, 232, 0.22), transparent 65%), linear-gradient(180deg, #0a1830 0%, #050b16 100%);
+  color: var(--sim-ink);
+  text-align: center;
+}
+
+.simulator-off-mark {
+  color: var(--sim-accent);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.simulator-off p {
+  margin: 0;
+  color: var(--sim-white);
+  font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  line-height: 1.1;
+}
+
+.simulator-off button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  margin-top: 0.4rem;
+  padding: 0 1.2rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sim-ink);
+  color: #06101f;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.simulator-off button:hover {
+  background: #ffffff;
+}
+
+.simulator button:focus-visible {
+  outline: 3px solid var(--sim-blue);
+  outline-offset: 2px;
+}
+
+.simulator .simulator-menu-toggle:focus-visible {
+  outline-color: var(--sim-white);
+  outline-offset: -3px;
+}
+
+.simulator .simulator-menu-toggle[aria-expanded='true']:focus-visible {
+  outline-color: var(--sim-accent-ink);
+}
+
+.simulator-off button:focus-visible {
+  outline-color: var(--sim-blue);
+  outline-offset: 3px;
+}
+
+/* Caption below the screen */
+.simulator-foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0.25rem 0;
+  color: var(--ink-muted, #9daac0);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.simulator-foot span:first-child {
+  flex: 0 0 auto;
+  color: var(--ink-muted, #9daac0);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.simulator-foot span:last-child {
+  max-width: 58%;
+  color: var(--ink-soft, #c3cddd);
+  text-align: right;
+}
+
+@keyframes sim-drift {
+  from {
+    transform: translateX(-3%) skewX(-14deg);
+    opacity: 0.18;
+  }
+
+  to {
+    transform: translateX(3%) skewX(-14deg);
+    opacity: 0.44;
+  }
+}
+
+@media (max-width: 960px) {
+  .simulator-screen {
+    min-height: 410px;
+    aspect-ratio: 1.85;
+  }
+}
+
+@media (max-width: 600px) {
+  .simulator-screen {
+    min-height: 400px;
+    aspect-ratio: auto;
+    border-radius: 20px;
+  }
+
+  .simulator-bar {
+    min-height: 50px;
+    padding: 0 0.35rem 0 0.9rem;
+  }
+
+  .simulator-menu {
+    top: 56px;
+    right: 0.5rem;
+    width: min(280px, calc(100% - 1rem));
+  }
+
+  .simulator-menu button {
+    font-size: 0.82rem;
+  }
+
+  .simulator-desktop-label {
+    top: 26%;
+    left: 5.5%;
+    gap: 0.45rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.55rem;
+  }
+
+  .simulator-desktop-rule {
+    width: 1rem;
+    margin-top: 0.38rem;
+  }
+
+  .simulator-desktop-icons {
+    top: 21%;
+    right: 5.5%;
+    gap: 0.5rem;
+    font-size: 0.55rem;
+  }
+
+  .simulator-desktop-icons span {
+    gap: 0.22rem;
+    padding: 0.3rem 0.42rem;
+    border-radius: 9px;
+  }
+
+  .simulator-desktop-icons i {
+    width: 1.4rem;
+    height: 1rem;
+  }
+
+  .simulator-lock {
+    top: 19%;
+    min-width: min(13.5rem, calc(100% - 2rem));
+    padding: 0.9rem 1.25rem 1rem;
+    border-radius: 20px;
+  }
+
+  .simulator-clock {
+    font-size: 3.4rem;
+  }
+
+  .simulator-screen-caption {
+    right: 0.65rem;
+    bottom: 0.7rem;
+    left: 0.65rem;
+  }
+
+  .simulator-screen-caption > span {
+    min-height: 28px;
+    padding: 0 0.6rem;
+    font-size: 0.6rem;
+  }
+
+  .simulator-foot {
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-top: 0.85rem;
+  }
+
+  .simulator-foot span:first-child {
+    font-size: 0.6rem;
+  }
+
+  .simulator-foot span:last-child {
+    max-width: none;
+    font-size: 0.75rem;
+    text-align: left;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .simulator-shimmer { animation: none; }
+  .simulator-shimmer {
+    animation: none;
+  }
+
+  .simulator-art {
+    transition: none;
+  }
 }

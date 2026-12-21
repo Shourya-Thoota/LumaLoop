@@ -21,9 +21,11 @@ export default function Simulator() {
   const [notice, setNotice] = useState('Open the ◉ menu to try the demo.');
   const scene = scenes[sceneIndex];
 
-  function closeMenu() {
+  function closeMenu(restoreFocus = true) {
     setMenuOpen(false);
-    requestAnimationFrame(() => menuToggleRef.current?.focus({ preventScroll: true }));
+    if (restoreFocus) {
+      requestAnimationFrame(() => menuToggleRef.current?.focus({ preventScroll: true }));
+    }
   }
 
   useEffect(() => {
@@ -43,11 +45,19 @@ export default function Simulator() {
       }
     }
 
+    function onFocusOut(event: FocusEvent) {
+      const next = event.relatedTarget as Node | null;
+      if (next && (menuRef.current?.contains(next) || menuToggleRef.current?.contains(next))) return;
+      closeMenu(false);
+    }
+
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('focusout', onFocusOut);
     return () => {
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('focusout', onFocusOut);
     };
   }, [menuOpen]);
 
@@ -99,7 +109,7 @@ export default function Simulator() {
   }
 
   return (
-    <div className="simulator" aria-label="Interactive LumaLoop simulator">
+    <div className="simulator" role="region" aria-label="Interactive LumaLoop simulator">
       <div className={`simulator-screen scene-${scene.className}${paused ? ' is-paused' : ''}${view === 'quit' ? ' is-quit' : ''}`}>
         {view !== 'quit' && (
           <div className="simulator-art" aria-hidden="true">
@@ -117,7 +127,7 @@ export default function Simulator() {
               <span className="simulator-bar-title"><span aria-hidden="true">●</span> &nbsp;Finder</span>
               <div className="simulator-bar-right">
                 <span className="simulator-bar-hint">LumaLoop</span>
-                <button ref={menuToggleRef} className="simulator-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="lumaloop-simulator-menu" aria-label={menuOpen ? 'Close LumaLoop demo menu' : 'Open LumaLoop demo menu'} onClick={() => setMenuOpen(!menuOpen)} onKeyDown={(event) => {
+                <button ref={menuToggleRef} className="simulator-menu-toggle" type="button" aria-haspopup="menu" aria-expanded={menuOpen} aria-controls="lumaloop-simulator-menu" aria-label={menuOpen ? 'Close LumaLoop demo menu' : 'Open LumaLoop demo menu'} onClick={() => setMenuOpen(!menuOpen)} onKeyDown={(event) => {
                   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                     event.preventDefault();
                     const direction = event.key === 'ArrowDown' ? 1 : -1;
@@ -131,25 +141,28 @@ export default function Simulator() {
               </div>
             </div>
             {menuOpen && (
-              <div ref={menuRef} className="simulator-menu" id="lumaloop-simulator-menu" aria-label="LumaLoop demo controls" onKeyDown={(event) => {
+              <div ref={menuRef} className="simulator-menu" id="lumaloop-simulator-menu" role="menu" aria-label="LumaLoop demo controls" onKeyDown={(event) => {
                 if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                   event.preventDefault();
                   moveMenuFocus(event.key === 'ArrowDown' ? 1 : -1);
                 }
               }}>
-                <p className="simulator-menu-label">LUMALOOP DEMO</p>
-                <button type="button" onClick={chooseScene}><span>Choose Video…</span><span className="simulator-shortcut">Next scene ↻</span></button>
-                <button type="button" onClick={togglePlayback}><span>{paused ? 'Resume Wallpaper' : 'Pause Wallpaper'}</span><span className="simulator-shortcut">{paused ? '▶' : 'Ⅱ'}</span></button>
-                <div className="simulator-menu-rule" />
-                <button type="button" onClick={showLockPreview}><span>Set Lock Screen Video…</span><span className="simulator-shortcut">↗</span></button>
-                <button type="button" onClick={restoreDesktop}><span>Restore Lock Screen Video</span><span className="simulator-shortcut">↶</span></button>
-                <div className="simulator-menu-rule" />
-                <button type="button" onClick={quitDemo}><span>Quit Live Wallpaper</span><span className="simulator-shortcut">×</span></button>
+                <p className="simulator-menu-label" aria-hidden="true">LUMALOOP DEMO</p>
+                <button type="button" role="menuitem" onClick={chooseScene}><span>Choose Video…</span><span className="simulator-shortcut">Next scene ↻</span></button>
+                <button type="button" role="menuitem" onClick={togglePlayback}><span>{paused ? 'Resume Wallpaper' : 'Pause Wallpaper'}</span><span className="simulator-shortcut">{paused ? '▶' : 'Ⅱ'}</span></button>
+                <div className="simulator-menu-rule" role="separator" />
+                <button type="button" role="menuitem" onClick={showLockPreview}><span>Set Lock Screen Video…</span><span className="simulator-shortcut">↗</span></button>
+                <button type="button" role="menuitem" onClick={restoreDesktop}><span>Restore Lock Screen Video</span><span className="simulator-shortcut">↶</span></button>
+                <div className="simulator-menu-rule" role="separator" />
+                <button type="button" role="menuitem" onClick={quitDemo}><span>Quit Live Wallpaper</span><span className="simulator-shortcut">×</span></button>
               </div>
             )}
             {view === 'lock' ? (
-              <div className="simulator-lock" aria-label="Illustrated lock-screen preview">
-                <span className="simulator-lock-icon" aria-hidden="true">⌑</span>
+              <div className="simulator-lock" role="group" aria-label="Illustrated lock-screen preview">
+                <svg className="simulator-lock-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="5" y="10.5" width="14" height="10" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
                 <span className="simulator-clock">9:41</span>
                 <span>LOCK SCREEN PREVIEW</span>
               </div>
@@ -163,7 +176,12 @@ export default function Simulator() {
           <div className="simulator-off">
             <span className="simulator-off-mark" aria-hidden="true">◉</span>
             <p>Wallpaper stopped.</p>
-            <button ref={restartRef} type="button" onClick={restartDemo}>Relaunch LumaLoop <span aria-hidden="true">↗</span></button>
+            <button ref={restartRef} type="button" onClick={restartDemo}>
+              Relaunch LumaLoop
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4.5 11.5 11.5 4.5M5.75 4.5h5.75v5.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
           </div>
         )}
       </div>
