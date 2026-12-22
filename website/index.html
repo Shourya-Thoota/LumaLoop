@@ -13,8 +13,28 @@
         }
       } catch (error) {}
     </script>
-    <link rel="preload" href="/fonts/InstrumentSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/BricolageGrotesque-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      (function () {
+        var ua = navigator.userAgent || '';
+        var isIOS = /iPhone|iPad|iPod/.test(ua);
+        // WebKit loads CSS fonts without CORS, so it needs a no-cors preload.
+        var isWebKit = isIOS || (/AppleWebKit/.test(ua) && !/Chrome|Chromium|Android|Firefox/.test(ua));
+        // Chromium loads CSS fonts with CORS, so its preloads use anonymous CORS.
+        var isChromium = !isWebKit && /Chrome|Chromium/.test(ua);
+        // Firefox warns that cached font preloads are unused on reload, so skip them there.
+        if (!isWebKit && !isChromium) return;
+        var fonts = ['/fonts/InstrumentSans-Variable.woff2', '/fonts/BricolageGrotesque-Variable.woff2'];
+        for (var i = 0; i < fonts.length; i++) {
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'font';
+          link.type = 'font/woff2';
+          link.href = fonts[i];
+          if (isChromium) link.crossOrigin = 'anonymous';
+          document.head.appendChild(link);
+        }
+      })();
+    </script>
     <title>LumaLoop — Video Wallpapers for macOS</title>
     <meta name="description" content="LumaLoop is an open-source macOS menu-bar app that loops your own videos as desktop wallpaper." />
     <meta name="author" content="Vibhav Thoota" />
