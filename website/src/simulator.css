@@ -110,7 +110,6 @@ html[data-theme='dark'] .simulator {
   z-index: -1;
   overflow: hidden;
   background: linear-gradient(180deg, var(--sim-sky-1) 0%, var(--sim-sky-2) 40%, var(--sim-sky-3) 71%);
-  transition: filter 0.3s ease;
 }
 
 .scene-mountain {
@@ -218,7 +217,6 @@ html[data-theme='dark'] .simulator {
   transform: skewX(-14deg);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  animation: sim-drift 7s ease-in-out infinite alternate;
 }
 
 .is-paused .simulator-art {
@@ -284,7 +282,7 @@ html[data-theme='dark'] .simulator {
   cursor: pointer;
   font-size: 1.2rem;
   line-height: 1;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease, ease);
 }
 
 .simulator-menu-toggle:hover {
@@ -310,6 +308,7 @@ html[data-theme='dark'] .simulator {
   background: var(--sim-menu-bg);
   color: var(--sim-menu-ink);
   box-shadow: 0 24px 50px -18px rgba(10, 12, 20, 0.55), 0 2px 6px rgba(10, 12, 20, 0.08);
+  transform-origin: top right;
 }
 
 .simulator-menu-label {
@@ -567,7 +566,7 @@ html[data-theme='dark'] .simulator {
   font: inherit;
   font-size: 0.9rem;
   font-weight: 650;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s var(--ease, ease);
 }
 
 .simulator-off button:hover {
@@ -625,6 +624,74 @@ html[data-theme='dark'] .simulator {
   to {
     transform: translateX(3%) skewX(-14deg);
     opacity: 0.44;
+  }
+}
+
+@keyframes sim-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sim-lock-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes sim-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .simulator-art {
+    transition: filter 0.3s ease;
+  }
+
+  .simulator-shimmer {
+    animation: sim-drift 7s ease-in-out infinite alternate;
+  }
+
+  .simulator-menu-toggle:active {
+    transform: scale(0.92);
+  }
+
+  .simulator-menu {
+    animation: sim-menu-in 0.22s var(--ease, ease);
+  }
+
+  .simulator-lock {
+    animation: sim-lock-in 0.3s var(--ease, ease);
+  }
+
+  .simulator-off {
+    animation: sim-fade-in 0.28s var(--ease, ease);
+  }
+
+  .simulator-off button:hover {
+    transform: translateY(-1px);
+  }
+
+  .simulator-off button:active {
+    transform: translateY(0) scale(0.97);
   }
 }
 
@@ -726,15 +793,5 @@ html[data-theme='dark'] .simulator {
     max-width: none;
     font-size: 0.75rem;
     text-align: left;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .simulator-shimmer {
-    animation: none;
-  }
-
-  .simulator-art {
-    transition: none;
   }
 }

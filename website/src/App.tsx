@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useState } from 'react';
 import Simulator from './Simulator';
 
 const github = 'https://github.com/Shourya-Thoota/LumaLoop';
@@ -8,6 +8,59 @@ type Theme = 'light' | 'dark';
 
 function getInitialTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+
+function revealDelay(ms: number) {
+  return { '--reveal-delay': `${ms}ms` } as CSSProperties;
+}
+
+/** Reveals marked sections as they scroll into view. Reduced motion leaves them static. */
+function useScrollReveal() {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const targets = Array.from(document.querySelectorAll('[data-reveal]'));
+    if (!targets.length || motionQuery.matches || typeof IntersectionObserver === 'undefined') return;
+
+    root.classList.add('reveal-ready');
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    );
+    targets.forEach((target) => observer.observe(target));
+
+    function onFocusIn(event: FocusEvent) {
+      if (!(event.target instanceof Element)) return;
+      const target = event.target.closest('[data-reveal]:not(.is-revealed)');
+      if (!target || !targets.includes(target)) return;
+      target.classList.add('is-revealed');
+      observer.unobserve(target);
+    }
+
+    function onMotionChange(event: MediaQueryListEvent) {
+      if (!event.matches) return;
+      observer.disconnect();
+      targets.forEach((target) => target.classList.add('is-revealed'));
+      root.classList.remove('reveal-ready');
+    }
+
+    document.addEventListener('focusin', onFocusIn);
+    motionQuery.addEventListener('change', onMotionChange);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('focusin', onFocusIn);
+      motionQuery.removeEventListener('change', onMotionChange);
+      root.classList.remove('reveal-ready');
+    };
+  }, []);
 }
 
 function ArrowRight() {
@@ -67,6 +120,7 @@ function LockIcon() {
 function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
+  useScrollReveal();
   const copyMessage = copyState === 'copied'
     ? 'Copied'
     : copyState === 'error'
@@ -198,7 +252,7 @@ function App() {
 
         <section className="section capabilities" id="app" aria-labelledby="capabilities-heading">
           <div className="wrap">
-            <header className="section-head">
+            <header className="section-head" data-reveal>
               <p className="eyebrow"><span className="eyebrow-num">01</span>The app</p>
               <div className="section-head-row">
                 <h2 id="capabilities-heading" className="section-title">Your desktop.<br /><span className="title-accent">Your kind of motion.</span></h2>
@@ -209,7 +263,7 @@ function App() {
             </header>
 
             <div className="feature-grid">
-              <article className="feature-card feature-card--wide feature-card--wallpaper">
+              <article className="feature-card feature-card--wide feature-card--wallpaper" data-reveal>
                 <div className="feature-copy">
                   <span className="feature-index">01</span>
                   <h3>Make a video your wallpaper</h3>
@@ -225,7 +279,7 @@ function App() {
                 </div>
               </article>
 
-              <article className="feature-card feature-card--motion">
+              <article className="feature-card feature-card--motion" data-reveal style={revealDelay(90)}>
                 <div className="feature-copy">
                   <span className="feature-index">02</span>
                   <h3>More room to move</h3>
@@ -238,7 +292,7 @@ function App() {
                 </div>
               </article>
 
-              <article className="feature-card feature-card--menu">
+              <article className="feature-card feature-card--menu" data-reveal>
                 <div className="feature-copy">
                   <span className="feature-index">03</span>
                   <h3>Right in the menu bar</h3>
@@ -251,7 +305,7 @@ function App() {
                 </div>
               </article>
 
-              <article className="feature-card feature-card--wide feature-card--lock">
+              <article className="feature-card feature-card--wide feature-card--lock" data-reveal style={revealDelay(90)}>
                 <div className="feature-copy">
                   <span className="feature-index">04</span>
                   <span className="feature-tag">Experimental</span>
@@ -274,7 +328,7 @@ function App() {
         <section className="section install-section" id="install" aria-labelledby="install-heading">
           <div className="wrap">
             <div className="install-panel">
-              <div className="install-intro">
+              <div className="install-intro" data-reveal>
                 <p className="eyebrow"><span className="eyebrow-num">02</span>Build &amp; install</p>
                 <h2 id="install-heading" className="section-title">A few steps.<br /><span className="title-accent">Then, make it yours.</span></h2>
                 <p className="section-lead">
@@ -287,21 +341,21 @@ function App() {
 
               <div className="install-content">
                 <ol className="steps">
-                  <li>
+                  <li data-reveal>
                     <span className="step-number">01</span>
                     <div>
                       <h3>Get the files</h3>
                       <p>On GitHub, choose <strong>Code → Download ZIP</strong> and unzip it, or clone <a href={github}>{github}</a>.</p>
                     </div>
                   </li>
-                  <li>
+                  <li data-reveal style={revealDelay(70)}>
                     <span className="step-number">02</span>
                     <div>
                       <h3>Open Terminal</h3>
                       <p>Type <code>{'cd '}</code> with a trailing space. Drag the extracted folder into Terminal, then press Return.</p>
                     </div>
                   </li>
-                  <li>
+                  <li data-reveal style={revealDelay(140)}>
                     <span className="step-number">03</span>
                     <div>
                       <h3>Build and open</h3>
@@ -324,7 +378,7 @@ function App() {
                       <p className="copy-message" aria-live="polite">{copyMessage}</p>
                     </div>
                   </li>
-                  <li>
+                  <li data-reveal style={revealDelay(210)}>
                     <span className="step-number">04</span>
                     <div>
                       <h3>Choose your video</h3>
@@ -332,7 +386,7 @@ function App() {
                     </div>
                   </li>
                 </ol>
-                <div className="install-note">
+                <div className="install-note" data-reveal style={revealDelay(80)}>
                   <span aria-hidden="true">↳</span>
                   <p>The script compiles <strong>Live Wallpaper.app</strong> into <code>~/Applications</code>. Keep your video at its original path and keep the app running. Add it to macOS Login Items if you want it to start automatically.</p>
                 </div>
@@ -343,7 +397,7 @@ function App() {
 
         <section className="section lock-section" id="lock-screen" aria-labelledby="lock-heading">
           <div className="wrap lock-grid">
-            <div className="lock-intro">
+            <div className="lock-intro" data-reveal>
               <p className="eyebrow"><span className="eyebrow-num">03</span>Experimental</p>
               <h2 id="lock-heading" className="section-title">A little motion<br /><span className="title-accent">on the lock screen.</span></h2>
               <p className="section-lead">
@@ -352,7 +406,7 @@ function App() {
               <span className="version-pill"><span className="pulse-dot" aria-hidden="true" />For macOS 26 &amp; 27</span>
             </div>
 
-            <div className="lock-panel">
+            <div className="lock-panel" data-reveal style={revealDelay(110)}>
               <div className="lock-how">
                 <h3>How it works</h3>
                 <ol className="lock-steps">
@@ -380,17 +434,17 @@ function App() {
         <section className="section status-section" id="status" aria-labelledby="status-heading">
           <div className="wrap">
             <div className="status-panel">
-              <div>
+              <div data-reveal>
                 <p className="eyebrow"><span className="eyebrow-num">04</span>Good to know</p>
                 <h2 id="status-heading" className="section-title">The details,<br /><span className="title-accent">up front.</span></h2>
               </div>
               <div className="status-list">
-                <article>
+                <article data-reveal>
                   <span className="status-label">01 / Resource use</span>
                   <h3>Motion takes a little power.</h3>
                   <p>Background video decoding uses memory and power; usage depends on your clip and Mac. LumaLoop does not automatically pause when the desktop is covered or when your Mac is on battery. Check Activity Monitor’s Memory and Energy tabs, or pause or quit from <MenuGlyph />.</p>
                 </article>
-                <article>
+                <article data-reveal style={revealDelay(100)}>
                   <span className="status-label">02 / Project status</span>
                   <h3>Small, open, and early.</h3>
                   <p>LumaLoop is an early Swift/AppKit prototype, not signed or notarized by Apple. Desktop playback and menu controls were tested on macOS 27.2.1. The updated lock-screen build and restoration still await on-device verification.</p>
@@ -402,7 +456,7 @@ function App() {
 
         <section className="closing" aria-labelledby="closing-heading">
           <div className="wrap">
-            <div className="closing-inner">
+            <div className="closing-inner" data-reveal>
               <h2 id="closing-heading" className="section-title">Make your desktop<br /><span className="title-accent">feel like yours.</span></h2>
               <div className="closing-copy">
                 <p>Open source under the MIT License. Made for the Mac menu bar.</p>
@@ -418,7 +472,7 @@ function App() {
 
       <footer className="site-footer">
         <div className="wrap">
-          <div className="footer-main">
+          <div className="footer-main" data-reveal>
             <div className="footer-brand">
               <a className="brand" href="#top" aria-label="LumaLoop, back to top">
                 <span className="brand-mark" aria-hidden="true">◉</span>
