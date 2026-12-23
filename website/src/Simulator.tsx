@@ -9,17 +9,75 @@ const scenes = [
 
 type View = 'desktop' | 'lock' | 'quit';
 
+type CustomVideo = { name: string; url: string };
+
+const videoExtensions = /\.(mp4|m4v|mov)$/i;
+const videoTypes = new Set(['video/mp4', 'video/x-m4v', 'video/quicktime']);
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
+
+function isSupportedVideo(file: File) {
+  return videoTypes.has(file.type) || videoExtensions.test(file.name);
+}
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(reducedMotionQuery).matches;
+}
+
 /** An interactive illustration of the app, not an actual macOS session. */
 export default function Simulator() {
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const restartRef = useRef<HTMLButtonElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [sceneIndex, setSceneIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [view, setView] = useState<View>('desktop');
   const [notice, setNotice] = useState('Open the ◉ menu to try the demo.');
+  const [customVideo, setCustomVideo] = useState<CustomVideo | null>(null);
   const scene = scenes[sceneIndex];
+
+  // If the visitor turns on reduced motion while their video is showing, pause it.
+  useEffect(() => {
+    if (!customVideo || typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia(reducedMotionQuery);
+    const onChange = () => {
+      if (!query.matches) return;
+      setPaused(true);
+      setNotice('Your video is paused because reduced motion is on. Choose Resume Wallpaper to play it.');
+    };
+    query.addEventListener?.('change', onChange);
+    return () => query.removeEventListener?.('change', onChange);
+  }, [customVideo]);
+
+  // The object URL points at the visitor's local file; release it when it is replaced or the simulator unmounts.
+  useEffect(() => {
+    if (!customVideo) return;
+    return () => URL.revokeObjectURL(customVideo.url);
+  }, [customVideo]);
+
+  // Keep the video element in step with the Pause/Resume state. Muting is set on the element itself
+  // because React does not reliably reflect the muted attribute, and browsers only autoplay muted video.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    if (paused) {
+      video.pause();
+    } else {
+      video.play()?.catch((error: unknown) => {
+        // Decode failures are handled by onVideoError, and AbortError only means the play was interrupted
+        // (paused, replaced, or removed). Anything else is a refusal, such as a power-saving mode; show it honestly.
+        if (video.error || (error instanceof DOMException && error.name === 'AbortError')) return;
+        if (videoRef.current === video && video.paused) {
+          setPaused(true);
+          setNotice('Your browser did not start playback. Choose Resume Wallpaper to try again.');
+        }
+      });
+    }
+  }, [paused, customVideo, view]);
 
   function closeMenu(restoreFocus = true) {
     setMenuOpen(false);
@@ -70,10 +128,46 @@ export default function Simulator() {
   }
 
   function chooseScene() {
-    const next = (sceneIndex + 1) % scenes.length;
+    // From a custom video, return to the current sample scene first; after that, cycle through the samples.
+    const next = customVideo ? sceneIndex : (sceneIndex + 1) % scenes.length;
+    setCustomVideo(null);
     setSceneIndex(next);
     setNotice(`Sample scene: ${scenes[next].name}.`);
     closeMenu();
+  }
+
+  function chooseOwnVideo() {
+    // Opening the picker here keeps it tied to the click or key press, which browsers require.
+    fileInputRef.current?.click();
+    closeMenu();
+  }
+
+  function loadOwnVideo(file: File | undefined) {
+    if (!file) return;
+    if (!isSupportedVideo(file)) {
+      setNotice(`“${file.name}” is not an MP4, MOV, or M4V video. Choose a different file.`);
+      return;
+    }
+    const startPaused = prefersReducedMotion();
+    setCustomVideo({ name: file.name, url: URL.createObjectURL(file) });
+    setPaused(startPaused);
+    setView((current) => (current === 'quit' ? 'desktop' : current));
+    setNotice(
+      startPaused
+        ? `“${file.name}” is paused because reduced motion is on. Choose Resume Wallpaper to play it.`
+        : `Playing “${file.name}” muted on a loop. It stays on this device.`,
+    );
+  }
+
+  function backToSamples() {
+    setCustomVideo(null);
+    setNotice(`Back to the sample scenes: ${scene.name}.`);
+    closeMenu();
+  }
+
+  function onVideoError() {
+    setCustomVideo(null);
+    setNotice('This browser cannot play that video. Try an H.264 MP4. Showing the sample scenes again.');
   }
 
   function togglePlayback() {
@@ -103,15 +197,45 @@ export default function Simulator() {
 
   function restartDemo() {
     setView('desktop');
-    setPaused(false);
+    setPaused(Boolean(customVideo) && prefersReducedMotion());
     setNotice('Demo restarted. Open the ◉ menu to try it.');
     requestAnimationFrame(() => menuToggleRef.current?.focus({ preventScroll: true }));
   }
 
   return (
     <div className="simulator" role="region" aria-label="Interactive LumaLoop simulator">
-      <div className={`simulator-screen scene-${scene.className}${paused ? ' is-paused' : ''}`}>
-        {view !== 'quit' && (
+      <input
+        ref={fileInputRef}
+        className="simulator-file-input"
+        type="file"
+        accept=".mp4,.m4v,.mov,video/mp4,video/x-m4v,video/quicktime"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(event) => {
+          loadOwnVideo(event.currentTarget.files?.[0]);
+          // Clear the value so choosing the same file again still triggers a change.
+          event.currentTarget.value = '';
+        }}
+      />
+      <div className={`simulator-screen scene-${scene.className}${paused ? ' is-paused' : ''}${customVideo ? ' has-video' : ''}`}>
+        {view !== 'quit' && customVideo && (
+          <video
+            key={customVideo.url}
+            ref={videoRef}
+            className="simulator-video"
+            src={customVideo.url}
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            disableRemotePlayback
+            aria-hidden="true"
+            tabIndex={-1}
+            onError={onVideoError}
+          />
+        )}
+        {view !== 'quit' && !customVideo && (
           <div className="simulator-art" aria-hidden="true">
             <div className="simulator-sun" />
             <div className="simulator-haze" />
@@ -148,7 +272,9 @@ export default function Simulator() {
                 }
               }}>
                 <p className="simulator-menu-label" aria-hidden="true">LUMALOOP DEMO</p>
-                <button type="button" role="menuitem" onClick={chooseScene}><span>Choose Video…</span><span className="simulator-shortcut">Next scene ↻</span></button>
+                <button type="button" role="menuitem" onClick={chooseScene}><span>Choose Video…</span><span className="simulator-shortcut">{customVideo ? 'Samples ↻' : 'Next scene ↻'}</span></button>
+                <button type="button" role="menuitem" onClick={chooseOwnVideo}><span>{customVideo ? 'Try Another Video…' : 'Try Your Own Video…'}</span><span className="simulator-shortcut">MP4 · MOV</span></button>
+                {customVideo && <button type="button" role="menuitem" onClick={backToSamples}><span>Back to Sample Scenes</span><span className="simulator-shortcut">↶</span></button>}
                 <button type="button" role="menuitem" onClick={togglePlayback}><span>{paused ? 'Resume Wallpaper' : 'Pause Wallpaper'}</span><span className="simulator-shortcut">{paused ? '▶' : 'Ⅱ'}</span></button>
                 <div className="simulator-menu-rule" role="separator" />
                 <button type="button" role="menuitem" onClick={showLockPreview}><span>Set Lock Screen Video…</span><span className="simulator-shortcut">↗</span></button>
@@ -169,7 +295,7 @@ export default function Simulator() {
             ) : (
               <><div className="simulator-desktop-label"><span className="simulator-desktop-rule" /><span>YOUR DESKTOP,<br />IN MOTION.</span></div><div className="simulator-desktop-icons" aria-hidden="true"><span><i />Projects</span><span><i />Videos</span></div></>
             )}
-            <div className="simulator-screen-caption"><span>{scene.name}</span><span>{paused ? 'PAUSED' : 'PLAYING'} <span aria-hidden="true">●</span></span></div>
+            <div className="simulator-screen-caption"><span title={customVideo?.name}>{customVideo ? customVideo.name : scene.name}</span><span>{paused ? 'PAUSED' : 'PLAYING'} <span aria-hidden="true">●</span></span></div>
           </>
         )}
         {view === 'quit' && (
