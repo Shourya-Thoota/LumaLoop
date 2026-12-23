@@ -795,3 +795,53 @@ html[data-theme='dark'] .simulator {
     text-align: left;
   }
 }
+
+/* Visitor's own video (played locally, never uploaded) */
+.simulator-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.simulator-video {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--sim-screen-bg);
+  pointer-events: none;
+}
+
+.is-paused .simulator-video {
+  filter: saturate(0.86) brightness(0.92);
+}
+
+.has-video .simulator-screen-caption > span:first-child {
+  display: block;
+  min-width: 0;
+  max-width: 60%;
+  overflow: hidden;
+  line-height: 28px;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .simulator-video {
+    animation: sim-fade-in 0.28s var(--ease, ease);
+  }
+}
+
+@media (max-width: 600px) {
+  .has-video .simulator-screen-caption > span:first-child {
+    line-height: 26px;
+  }
+}
