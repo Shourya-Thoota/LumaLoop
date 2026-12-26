@@ -201,7 +201,7 @@ export async function handleApi(req, res, url, store, pendingSignIns) {
     try {
       const response = await fetchWithTimeout(
         BROKER_START_URL,
-        { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: '{}' },
+        { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ app: 'lumaloop' }) },
         10000,
       );
       broker = await response.json().catch(() => null);
