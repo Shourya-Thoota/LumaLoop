@@ -1018,8 +1018,15 @@ html[data-theme='dark'] .log-panel {
   filter: brightness(1.07);
 }
 
-.vibhav-btn svg {
-  color: #ffffff;
+.vibhav-btn .vibhav-logo {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-sizing: border-box;
+  object-fit: contain;
 }
 
 @media (prefers-reduced-motion: no-preference) {

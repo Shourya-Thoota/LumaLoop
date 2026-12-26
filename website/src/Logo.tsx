@@ -45,12 +45,17 @@ export function LogoMark({ size = 34, className }: { size?: number; className?: 
   );
 }
 
-/** The VibhavGPT partner mark used on sign-in controls. */
-export function VibhavGlyph({ size = 16 }: { size?: number }) {
+/** The official VibhavGPT mark, used on sign-in controls. */
+export function VibhavLogo({ size = 24 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" style={{ display: 'block', flex: '0 0 auto' }}>
-      <path d="M3.5 5.5 12 20l8.5-14.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="12" cy="5.2" r="2.2" fill="currentColor" />
-    </svg>
+    <img
+      className="vibhav-logo"
+      src="/vibhavgpt-logo.png"
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+    />
   );
 }

@@ -1,4 +1,4 @@
-import { VibhavGlyph } from './Logo';
+import { VibhavLogo } from './Logo';
 import { formatBytes, formatWhen, type LogEntry, type SessionAccount } from './wallpaperLog';
 import type { AuthStatus, SyncState } from './useWallpaperLog';
 
@@ -59,7 +59,7 @@ function AccountArea({
     return (
       <div className="log-account-card is-waiting">
         <p className="log-account-note is-strong" role="status">Finish signing in in the new tab. This page updates by itself.</p>
-        <p className="log-account-hint">VibhavGPT may mention Shuttle. That is the sign-in service LumaLoop uses.</p>
+        <p className="log-account-hint">Choose Allow to let LumaLoop use your VibhavGPT account.</p>
         <button type="button" className="log-text-btn" onClick={onCancelSignIn}>Cancel sign-in</button>
       </div>
     );
@@ -98,7 +98,7 @@ function AccountArea({
   return (
     <div className="log-account-card">
       <button type="button" className="vibhav-btn" onClick={onSignIn}>
-        <VibhavGlyph />
+        <VibhavLogo />
         <span>Sign in with VibhavGPT</span>
       </button>
       <p className="log-account-note">
