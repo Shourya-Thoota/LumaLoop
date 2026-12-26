@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useLayoutEffect, useState } from 'react';
+import { LogoMark } from './Logo';
 import Simulator from './Simulator';
 
 const github = 'https://github.com/Shourya-Thoota/LumaLoop';
@@ -105,7 +106,7 @@ function MoonIcon() {
 }
 
 function MenuGlyph() {
-  return <span className="menu-glyph" aria-hidden="true">◉</span>;
+  return <span className="menu-glyph" aria-hidden="true"><LogoMark size={15} /></span>;
 }
 
 function LockIcon() {
@@ -159,8 +160,8 @@ function App() {
       <header className="site-header">
         <div className="wrap header-inner">
           <a className="brand" href="#top" aria-label="LumaLoop, back to top">
-            <span className="brand-mark" aria-hidden="true">◉</span>
-            <span>LumaLoop</span>
+            <LogoMark size={34} className="brand-mark" />
+            <span className="brand-name">LumaLoop</span>
           </a>
           <nav className="nav-links" aria-label="Main navigation">
             <a href="#app">The app</a>
@@ -188,24 +189,24 @@ function App() {
 
       <main id="main" className="min-w-0" tabIndex={-1}>
         <section className="hero" aria-labelledby="hero-heading">
-          <div className="hero-rings" aria-hidden="true">
-            <span className="hero-ring hero-ring--one" />
-            <span className="hero-ring hero-ring--two" />
-            <span className="hero-ring hero-ring--three" />
-            <span className="hero-ring-dot" />
+          <div className="hero-aurora" aria-hidden="true">
+            <span className="hero-glow hero-glow--one" />
+            <span className="hero-glow hero-glow--two" />
+            <span className="hero-glow hero-glow--three" />
+            <span className="hero-grid" />
           </div>
           <div className="wrap">
             <div className="hero-intro">
               <div className="hero-copy">
                 <a className="preview-chip" href="#lock-screen">
-                  <span className="chip-tag">Preview</span>
+                  <span className="chip-tag"><i className="live-dot" aria-hidden="true" />Preview</span>
                   <span>Experimental lock screen</span>
                   <ArrowRight />
                 </a>
 
                 <h1 id="hero-heading">
                   Bring your desktop to life
-                  <span className="hero-title-soft">with a video of your own.</span>
+                  <span className="hero-title-grad">with a video of your own.</span>
                 </h1>
 
                 <div className="hero-actions">
@@ -233,7 +234,7 @@ function App() {
             <div className="demo-stage">
               <div className="demo-dock">
                 <span className="demo-dock-lead"><span className="live-dot" aria-hidden="true" />Interactive preview</span>
-                <span className="demo-dock-hint">Use the <MenuGlyph /> menu to pause, change the scene, or preview the lock screen.</span>
+                <span className="demo-dock-hint">Use the <MenuGlyph /> menu to pause, change the scene, or try your own video. Your wallpaper log below lets you switch back anytime.</span>
                 <span className="demo-dock-pill">Simulated preview</span>
               </div>
               <Simulator />
@@ -242,11 +243,13 @@ function App() {
         </section>
 
         <div className="spec-strip" role="group" aria-label="LumaLoop at a glance">
-          <div className="wrap spec-strip-inner">
-            <span><i className="spec-dot" aria-hidden="true" />Made for macOS</span>
-            <span><i className="spec-dot" aria-hidden="true" />MP4 / MOV / M4V</span>
-            <span><i className="spec-dot" aria-hidden="true" />Displays &amp; Spaces</span>
-            <span><i className="spec-dot" aria-hidden="true" />Open source · MIT</span>
+          <div className="wrap">
+            <div className="spec-strip-inner">
+              <span><i className="spec-dot" aria-hidden="true" />Made for macOS</span>
+              <span><i className="spec-dot" aria-hidden="true" />MP4 / MOV / M4V</span>
+              <span><i className="spec-dot" aria-hidden="true" />Displays &amp; Spaces</span>
+              <span><i className="spec-dot" aria-hidden="true" />Open source · MIT</span>
+            </div>
           </div>
         </div>
 
@@ -299,7 +302,7 @@ function App() {
                   <p>Choose a video, pause or resume, and quit from the <MenuGlyph /> menu.</p>
                 </div>
                 <div className="menu-visual" aria-hidden="true">
-                  <span className="menu-visual-mark">◉</span>
+                  <span className="menu-visual-mark"><LogoMark size={22} /></span>
                   <span className="menu-visual-item">Pause Wallpaper</span>
                   <span className="menu-visual-key">Ⅱ</span>
                 </div>
@@ -475,8 +478,8 @@ function App() {
           <div className="footer-main" data-reveal>
             <div className="footer-brand">
               <a className="brand" href="#top" aria-label="LumaLoop, back to top">
-                <span className="brand-mark" aria-hidden="true">◉</span>
-                <span>LumaLoop</span>
+                <LogoMark size={34} className="brand-mark" />
+                <span className="brand-name">LumaLoop</span>
               </a>
               <p>A little life for your desktop.</p>
               <p className="footer-made">Made by Vibhav Thoota</p>
