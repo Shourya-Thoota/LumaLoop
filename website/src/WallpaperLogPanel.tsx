@@ -40,7 +40,7 @@ function AccountArea({
   if (authStatus === 'checking') {
     return (
       <div className="log-account-card">
-        <p className="log-account-note" role="status">Checking your VibhavGPT session…</p>
+        <p className="log-account-note" role="status">Checking your VibhavOS session…</p>
       </div>
     );
   }
@@ -59,7 +59,7 @@ function AccountArea({
     return (
       <div className="log-account-card is-waiting">
         <p className="log-account-note is-strong" role="status">Finish signing in in the new tab. This page updates by itself.</p>
-        <p className="log-account-hint">Choose Allow to let LumaLoop use your VibhavGPT account.</p>
+        <p className="log-account-hint">Choose Allow to let LumaLoop use your VibhavOS account.</p>
         <button type="button" className="log-text-btn" onClick={onCancelSignIn}>Cancel sign-in</button>
       </div>
     );
@@ -73,7 +73,7 @@ function AccountArea({
         : syncState === 'error'
           ? syncNote || 'Saved on this device only.'
           : syncState === 'synced'
-            ? 'Log saved to your VibhavGPT account.'
+            ? 'Log saved to your VibhavOS account.'
             : 'Signed in. Your log is saved on this device.';
     return (
       <div className="log-account-card is-signed-in">
@@ -84,8 +84,8 @@ function AccountArea({
             <span className="log-avatar log-avatar--initial" aria-hidden="true">{initial}</span>
           )}
           <span className="log-account-id">
-            <strong>{account.name || 'VibhavGPT member'}</strong>
-            <small>{account.email || 'Signed in with VibhavGPT'}</small>
+            <strong>{account.name || 'VibhavOS member'}</strong>
+            <small>{account.email || 'Signed in with VibhavOS'}</small>
           </span>
           <button type="button" className="log-text-btn" onClick={onSignOut}>Sign out</button>
         </div>
@@ -99,7 +99,7 @@ function AccountArea({
     <div className="log-account-card">
       <button type="button" className="vibhav-btn" onClick={onSignIn}>
         <VibhavLogo />
-        <span>Sign in with VibhavGPT</span>
+        <span>Sign in with VibhavOS</span>
       </button>
       <p className="log-account-note">
         Optional. Saves this log to your account, so you can switch back on any device. Your video files never leave this device.
