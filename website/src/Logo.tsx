@@ -45,12 +45,12 @@ export function LogoMark({ size = 34, className }: { size?: number; className?: 
   );
 }
 
-/** The official VibhavGPT mark, used on sign-in controls. */
+/** The official VibhavOS mark, used on sign-in controls. */
 export function VibhavLogo({ size = 24 }: { size?: number }) {
   return (
     <img
       className="vibhav-logo"
-      src="/vibhavgpt-logo.png"
+      src="/vibhavos-logo.png"
       width={size}
       height={size}
       alt=""

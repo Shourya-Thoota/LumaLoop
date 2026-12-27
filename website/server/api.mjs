@@ -1,6 +1,6 @@
 /**
  * Account API:
- * - "Sign in with VibhavGPT" through the Shuttle auth broker (start + poll).
+ * - "Sign in with VibhavOS" through the Shuttle auth broker (start + poll).
  * - A wallpaper log per account (names and times only; video files never leave the device).
  */
 import { createHash, randomBytes } from 'node:crypto';
@@ -210,7 +210,7 @@ export async function handleApi(req, res, url, store, pendingSignIns) {
       }
     } catch (error) {
       console.error('Sign-in start failed:', error.message);
-      return sendJson(res, 502, { error: 'VibhavGPT sign-in is not available right now. Try again in a minute.' });
+      return sendJson(res, 502, { error: 'VibhavOS sign-in is not available right now. Try again in a minute.' });
     }
 
     let authUrl = null;
@@ -221,7 +221,7 @@ export async function handleApi(req, res, url, store, pendingSignIns) {
     }
     if (!authUrl || !ALLOWED_AUTH_ORIGINS.has(authUrl.origin)) {
       console.error('Sign-in start returned an unexpected auth URL:', broker.authUrl);
-      return sendJson(res, 502, { error: 'VibhavGPT sign-in is not available right now. Try again in a minute.' });
+      return sendJson(res, 502, { error: 'VibhavOS sign-in is not available right now. Try again in a minute.' });
     }
 
     const state = randomBytes(24).toString('base64url');
@@ -270,8 +270,8 @@ export async function handleApi(req, res, url, store, pendingSignIns) {
     pendingSignIns.delete(state);
     const account = fromBrokerAccount(payload.account);
     if (!account) {
-      console.error('Sign-in completed without a usable VibhavGPT profile.');
-      return sendJson(res, 502, { error: 'Could not read your VibhavGPT profile. Try again.' });
+      console.error('Sign-in completed without a usable VibhavOS profile.');
+      return sendJson(res, 502, { error: 'Could not read your VibhavOS profile. Try again.' });
     }
     await store.upsertAccount(account);
     const token = randomBytes(32).toString('base64url');
