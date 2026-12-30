@@ -92,7 +92,7 @@ Server environment variables:
 - `LUMALOOP_DATA_DIR` — folder for the JSON fallback (default `website/.data`). Set it to a mounted volume path to keep the fallback durable.
 - `DATABASE_SSL` — set to `false` to disable SSL for a remote Postgres host. Localhost, `127.0.0.1`, and Railway private addresses (`.railway.internal`) already skip SSL.
 - `LUMALOOP_BROKER_START_URL` and `LUMALOOP_BROKER_POLL_URL` — optional overrides for the sign-in broker (default to the Shuttle URLs above).
-- `LUMALOOP_ALLOWED_AUTH_ORIGINS` — optional comma-separated list of allowed sign-in page origins (default `https://vibhavgpt.com`).
+- `LUMALOOP_ALLOWED_AUTH_ORIGINS` — optional comma-separated list of allowed sign-in page origins (default `https://vibhav.app,https://vibhavgpt.com`).
 - `LUMALOOP_API_TARGET` — dev only. Set it for `npm run dev` (for example `LUMALOOP_API_TARGET=http://127.0.0.1:3000`) to forward `/api` to `npm start`.
 
 ## 🙌 Credits and license

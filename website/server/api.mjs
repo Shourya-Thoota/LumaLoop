@@ -9,7 +9,7 @@ import { clientIp, isSameOrigin, parseCookies, readJsonBody, sendJson, sessionCo
 const BROKER_START_URL = process.env.LUMALOOP_BROKER_START_URL || 'https://shuttle.vibhavgpt.com/api/auth/start';
 const BROKER_POLL_URL = process.env.LUMALOOP_BROKER_POLL_URL || 'https://shuttle.vibhavgpt.com/api/auth/poll';
 const ALLOWED_AUTH_ORIGINS = new Set(
-  (process.env.LUMALOOP_ALLOWED_AUTH_ORIGINS || 'https://vibhavgpt.com')
+  (process.env.LUMALOOP_ALLOWED_AUTH_ORIGINS || 'https://vibhav.app,https://vibhavgpt.com')
     .split(',')
     .map((value) => value.trim())
     .filter(Boolean),
