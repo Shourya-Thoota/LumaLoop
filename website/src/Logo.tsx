@@ -45,7 +45,7 @@ export function LogoMark({ size = 34, className }: { size?: number; className?: 
   );
 }
 
-/** The official VibhavOS mark, used on sign-in controls. */
+/** The official Vibhav mark, used on sign-in controls. */
 export function VibhavLogo({ size = 24 }: { size?: number }) {
   return (
     <img

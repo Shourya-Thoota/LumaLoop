@@ -45,7 +45,7 @@ export type WallpaperLog = {
 const SIGN_IN_TIMEOUT_MS = 5 * 60 * 1000;
 const SIGN_IN_POLL_MS = 1400;
 
-/** Keeps the wallpaper log on this device, and syncs it to an optional VibhavOS account. */
+/** Keeps the wallpaper log on this device, and syncs it to an optional Vibhav account. */
 export function useWallpaperLog(): WallpaperLog {
   const [entries, setEntries] = useState<LogEntry[]>(readLocalLog);
   const [availableKeys, setAvailableKeys] = useState<Set<string>>(() => new Set());
@@ -112,7 +112,7 @@ export function useWallpaperLog(): WallpaperLog {
       if (error instanceof ApiError && error.status === 401) {
         setAuth('signed-out', null);
         if (mountedRef.current) {
-          setAuthError('Your VibhavOS session ended. Sign in again to keep syncing.');
+          setAuthError('Your Vibhav session ended. Sign in again to keep syncing.');
           setSyncState('local');
           setSyncNote('');
         }
@@ -324,9 +324,9 @@ export function useWallpaperLog(): WallpaperLog {
     }
     popupRef.current = popup;
     try {
-      popup.document.title = 'Sign in with VibhavOS';
+      popup.document.title = 'Sign in with Vibhav';
       popup.document.body.style.cssText = 'margin:0;display:grid;place-items:center;min-height:100vh;font:15px system-ui,sans-serif;color:#0c0e16;background:#f4f5fa';
-      popup.document.body.textContent = 'Opening VibhavOS sign-in…';
+      popup.document.body.textContent = 'Opening Vibhav sign-in…';
     } catch {
       // The window may already be cross-origin.
     }
@@ -343,7 +343,7 @@ export function useWallpaperLog(): WallpaperLog {
         const { state, authUrl } = await accountApi.startSignIn();
         if (run !== signInRunRef.current) return;
         if (popup!.closed) {
-          endSignIn('The sign-in window closed before VibhavOS opened. Try again.');
+          endSignIn('The sign-in window closed before Vibhav opened. Try again.');
           return;
         }
         popup!.location.href = authUrl;
@@ -403,7 +403,7 @@ export function useWallpaperLog(): WallpaperLog {
         }, 900);
       } catch (error) {
         if (run !== signInRunRef.current) return;
-        endSignIn(error instanceof Error && error.message ? error.message : 'Could not start VibhavOS sign-in. Try again.');
+        endSignIn(error instanceof Error && error.message ? error.message : 'Could not start Vibhav sign-in. Try again.');
       }
     })();
   }, [closePopup, setAuth, stopPolling, syncWithAccount]);
