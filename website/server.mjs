@@ -6,6 +6,7 @@
  * Storage, HTTP helpers, the API, and static files live in server/ modules.
  */
 import { createServer } from 'node:http';
+import { forwardedAddress } from './server/address.mjs';
 import { handleApi } from './server/api.mjs';
 import { sendJson, sendText } from './server/http.mjs';
 import { serveStatic } from './server/static.mjs';
@@ -26,6 +27,13 @@ const server = createServer((req, res) => {
     }
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
       await handleApi(req, res, url, store, pendingSignIns);
+      return;
+    }
+    const moved = forwardedAddress(req, url);
+    if (moved) {
+      // Temporary for now: browsers remember a permanent redirect.
+      res.writeHead(302, { Location: moved, 'Cache-Control': 'no-store' });
+      res.end();
       return;
     }
     await serveStatic(req, res, url);
