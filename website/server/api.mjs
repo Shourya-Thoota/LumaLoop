@@ -6,8 +6,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { clientIp, isSameOrigin, parseCookies, readJsonBody, sendJson, sessionCookie, SESSION_COOKIE } from './http.mjs';
 
-const BROKER_START_URL = process.env.LUMALOOP_BROKER_START_URL || 'https://shuttle.vibhavgpt.com/api/auth/start';
-const BROKER_POLL_URL = process.env.LUMALOOP_BROKER_POLL_URL || 'https://shuttle.vibhavgpt.com/api/auth/poll';
+const BROKER_START_URL = process.env.LUMALOOP_BROKER_START_URL || 'https://shuttle.vibhav.app/api/auth/start';
+const BROKER_POLL_URL = process.env.LUMALOOP_BROKER_POLL_URL || 'https://shuttle.vibhav.app/api/auth/poll';
 const ALLOWED_AUTH_ORIGINS = new Set(
   (process.env.LUMALOOP_ALLOWED_AUTH_ORIGINS || 'https://vibhav.app,https://vibhavgpt.com')
     .split(',')
